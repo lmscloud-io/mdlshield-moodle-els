@@ -29,7 +29,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$version  = 2022041912.00;              // 20220419      = branching date YYYYMMDD - do not modify!
+$version  = 2022041912.01;              // 20220419      = branching date YYYYMMDD - do not modify!
                                         //         RR    = release increments - 00 in DEV branches.
                                         //           .XX = incremental changes.
 $release  = '4.0.12 (Build: 20231211)'; // Human-friendly version name
