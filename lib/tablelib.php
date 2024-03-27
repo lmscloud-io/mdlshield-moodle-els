@@ -2010,10 +2010,6 @@ class table_sql extends flexible_table {
      * After calling this function, don't forget to call close_recordset.
      */
     public function build_table() {
-
-        if ($this->rawdata instanceof \Traversable && !$this->rawdata->valid()) {
-            return;
-        }
         if (!$this->rawdata) {
             return;
         }
