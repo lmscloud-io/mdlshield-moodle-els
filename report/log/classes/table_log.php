@@ -160,12 +160,14 @@ class report_log_table_log extends table_sql {
     /**
      * Generate the username column.
      *
-     * @param stdClass $event event data.
+     * @param \core\event\base $event event data.
      * @return string HTML for the username column
      */
     public function col_fullnameuser($event) {
         // Get extra event data for origin and realuserid.
         $logextra = $event->get_logextra();
+
+        $eventusername = $event->userid ? $this->get_user_fullname($event->userid) : false;
 
         // Add username who did the action.
         if (!empty($logextra['realuserid'])) {
@@ -173,7 +175,7 @@ class report_log_table_log extends table_sql {
             if (!$a->realusername = $this->get_user_fullname($logextra['realuserid'])) {
                 $a->realusername = '-';
             }
-            if (!$a->asusername = $this->get_user_fullname($event->userid)) {
+            if (!$a->asusername = $eventusername) {
                 $a->asusername = '-';
             }
             if (empty($this->download)) {
@@ -187,13 +189,15 @@ class report_log_table_log extends table_sql {
             }
             $username = get_string('eventloggedas', 'report_log', $a);
 
-        } else if (!empty($event->userid) && $username = $this->get_user_fullname($event->userid)) {
+        } else if ($eventusername) {
             if (empty($this->download)) {
                 $params = array('id' => $event->userid);
                 if ($event->courseid) {
                     $params['course'] = $event->courseid;
                 }
-                $username = html_writer::link(new moodle_url('/user/view.php', $params), $username);
+                $username = html_writer::link(new moodle_url('/user/view.php', $params), $eventusername);
+            } else {
+                $username = $eventusername;
             }
         } else {
             $username = '-';
@@ -430,7 +434,7 @@ class report_log_table_log extends table_sql {
      * @param bool $useinitialsbar do you want to use the initials bar.
      */
     public function query_db($pagesize, $useinitialsbar = true) {
-        global $DB, $USER;
+        global $DB;
 
         $joins = array();
         $params = array();
@@ -525,14 +529,19 @@ class report_log_table_log extends table_sql {
         // Get the events. Same query than before; even if it is not likely, logs from new users
         // may be added since last query so we will need to work around later to prevent problems.
         // In almost most of the cases this will be better than having two opened recordsets.
+        $events = $this->filterparams->logreader->get_events_select_iterator(
+            $selector,
+            $params,
+            $this->filterparams->orderby,
+            $this->get_page_start(),
+            $this->get_page_size(),
+        );
+        if (is_array($events)) {
+            // Some readers (e.g. logstore_database when not configured) return an array instead of an iterator.
+            $events = new \ArrayIterator($events);
+        }
         $this->rawdata = new \CallbackFilterIterator(
-            $this->filterparams->logreader->get_events_select_iterator(
-                $selector,
-                $params,
-                $this->filterparams->orderby,
-                $this->get_page_start(),
-                $this->get_page_size(),
-            ),
+            $events,
             function ($event) {
                 if ($this->lateuseridfilter === null) {
                     return true;

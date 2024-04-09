@@ -26,7 +26,7 @@ use core_user;
  * @copyright  2023 Stephan Robotta <stephan.robotta@bfh.ch>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later.
  */
-class renderable_test extends \advanced_testcase {
+final class renderable_test extends \advanced_testcase {
     /**
      * @var int The course with separate groups.
      */
@@ -170,6 +170,17 @@ class renderable_test extends \advanced_testcase {
                     'student1', 'student2',
                     'teacher1', 'teacher2',
                     'editingteacher1', 'editingteacher2',
+                ],
+                'group1',
+            ],
+            'separategroups: teacher 0 with group set to group 1 (not a member)' => [
+                self::COURSE_SEPARATE_GROUP,
+                'teacher0',
+                // The group selection is ignored: only users in group0.
+                [
+                    'student0', 'student2',
+                    'teacher0', 'teacher2',
+                    'editingteacher0', 'editingteacher2',
                 ],
                 'group1',
             ],
@@ -435,5 +446,48 @@ class renderable_test extends \advanced_testcase {
         sort($expectedusers);
         sort($usernames);
         $this->assertEquals($expectedusers, $usernames);
+    }
+
+    /**
+     * Test that the log table actually renders the filtered rows through table_sql::out().
+     *
+     * @covers \report_log_table_log::query_db
+     * @covers \table_sql::build_table
+     * @return void
+     */
+    public function test_table_log_out_renders_rows(): void {
+        global $DB, $PAGE;
+        $this->preventResetByRollback(); // This is to ensure that we can actually trigger event and record them in the log store.
+        // Configure log store.
+        set_config('enabled_stores', 'logstore_standard', 'tool_log');
+        $manager = get_log_manager(true);
+        $DB->delete_records('logstore_standard_log');
+
+        $course = $this->courses[self::COURSE_SEPARATE_GROUP];
+        foreach ($this->users as $user) {
+            $event = \core\event\course_viewed::create([
+                'context' => context_course::instance($course->id),
+                'userid' => $user->id,
+            ]);
+            $event->trigger();
+        }
+        $manager->get_readers()['logstore_standard']->flush();
+
+        // Non-editing teacher in group0 only, without moodle/site:accessallgroups.
+        $this->setUser($this->users['teacher0']->id);
+        $PAGE->set_url('/report/log/index.php?id=' . $course->id);
+        $renderable = new \report_log_renderable("", (int) $course->id);
+        $renderable->setup_table();
+
+        ob_start();
+        $renderable->tablelog->out(100, false);
+        $output = ob_get_clean();
+
+        // Rows for users in the same group are rendered.
+        $this->assertStringContainsString('FNstudentstudent0', $output);
+        $this->assertStringContainsString('FNstudentstudent2', $output);
+        // Rows for users in other groups or without group are not.
+        $this->assertStringNotContainsString('FNstudentstudent1', $output);
+        $this->assertStringNotContainsString('FNstudentstudent3', $output);
     }
 }

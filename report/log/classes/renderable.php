@@ -258,9 +258,12 @@ class report_log_renderable implements renderable {
         // Setup for group handling.
         $groupmode = groups_get_course_groupmode($this->course);
         if ($groupmode == SEPARATEGROUPS and !has_capability('moodle/site:accessallgroups', $context)) {
-            if (isset($SESSION->currentgroup[$this->course->id])) {
+            // Only accept a group the user is a member of, whether it comes from the session or the request.
+            $usergroups = groups_get_all_groups($this->course->id, $USER->id);
+            if (isset($SESSION->currentgroup[$this->course->id])
+                    && isset($usergroups[$SESSION->currentgroup[$this->course->id]])) {
                 $selectedgroup = $SESSION->currentgroup[$this->course->id];
-            } else if ($this->groupid > 0) {
+            } else if ($this->groupid > 0 && isset($usergroups[$this->groupid])) {
                 $SESSION->currentgroup[$this->course->id] = $this->groupid;
                 $selectedgroup = $this->groupid;
             }
@@ -399,13 +402,9 @@ class report_log_renderable implements renderable {
             $groupids[] = USERSWITHOUTGROUP;
         }
         // First case, the user has selected a group and user is in this group.
-        if ($this->groupid > 0) {
-            if (!isset($groups[$this->groupid])) {
-                // The user is not in this group, so we will ignore the group selection.
-                $groupids = 0;
-            } else {
-                $groupids = [$this->groupid];
-            }
+        // If the user cannot see the selected group, ignore the selection and keep the visible groups computed above.
+        if ($this->groupid > 0 && isset($groups[$this->groupid])) {
+            $groupids = [$this->groupid];
         }
         $courseusers = get_enrolled_users($context, '', $groupids, 'u.id, ' .
             $userfieldsapi->get_sql('u', false, '', '', false)->selects,
