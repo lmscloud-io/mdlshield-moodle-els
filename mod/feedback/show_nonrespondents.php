@@ -70,17 +70,15 @@ $coursecontext = context_course::instance($course->id);
 
 require_login($course, true, $cm);
 
-if (($formdata = data_submitted()) AND !confirm_sesskey()) {
-    print_error('invalidsesskey');
-}
-
 require_capability('mod/feedback:viewreports', $context);
 
 $currentgroup = groups_get_activity_group($cm, true);
 $incompleteusers = feedback_get_incomplete_users($cm, $currentgroup);
 
 $canbulkmessaging = has_capability('moodle/course:bulkmessaging', $coursecontext);
-if ($action == 'sendmessage' AND $canbulkmessaging) {
+if ($action == 'sendmessage' && $canbulkmessaging) {
+    require_sesskey();
+
     $shortname = format_string($course->shortname,
                             true,
                             array('context' => $coursecontext));
