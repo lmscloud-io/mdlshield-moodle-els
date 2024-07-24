@@ -429,7 +429,7 @@ class grade_report_user extends grade_report {
             $grade_grade->load_grade_item();
 
             /// Hidden Items
-            if ($grade_grade->grade_item->is_hidden()) {
+            if ($grade_grade->grade_item->is_hidden() && $this->canviewhidden) {
                 $hidden = ' dimmed_text';
             }
 
@@ -567,10 +567,11 @@ class grade_report_user extends grade_report {
                         $data['grade']['content'] = get_string('submittedon', 'grades', userdate($grade_grade->get_datesubmitted(), get_string('strftimedatetimeshort')));
                         $gradeitemdata['gradehiddenbydate'] = true;
                     } else if ($grade_grade->is_hidden()) {
-                        $data['grade']['class'] = $class.' dimmed_text';
+                        $data['grade']['class'] = $class;
                         $data['grade']['content'] = '-';
 
                         if ($this->canviewhidden) {
+                            $data['grade']['class'] .= ' dimmed_text';
                             $gradeitemdata['graderaw'] = $gradeval;
                             $data['grade']['content'] = grade_format_gradevalue($gradeval,
                                                                                 $grade_grade->grade_item,
@@ -604,9 +605,10 @@ class grade_report_user extends grade_report {
                         $data['percentage']['class'] = $class.' gradingerror';
                         $data['percentage']['content'] = get_string('error');
                     } else if ($grade_grade->is_hidden()) {
-                        $data['percentage']['class'] = $class.' dimmed_text';
+                        $data['percentage']['class'] = $class;
                         $data['percentage']['content'] = '-';
                         if ($this->canviewhidden) {
+                            $data['percentage']['class'] .= ' dimmed_text';
                             $data['percentage']['content'] = grade_format_gradevalue($gradeval, $grade_grade->grade_item, true, GRADE_DISPLAY_TYPE_PERCENTAGE);
                         }
                     } else {
@@ -623,8 +625,9 @@ class grade_report_user extends grade_report {
                         $data['lettergrade']['class'] = $class.' gradingerror';
                         $data['lettergrade']['content'] = get_string('error');
                     } else if ($grade_grade->is_hidden()) {
-                        $data['lettergrade']['class'] = $class.' dimmed_text';
+                        $data['lettergrade']['class'] = $class;
                         if (!$this->canviewhidden) {
+                            $data['lettergrade']['class'] .= ' dimmed_text';
                             $data['lettergrade']['content'] = '-';
                         } else {
                             $data['lettergrade']['content'] = grade_format_gradevalue($gradeval, $grade_grade->grade_item, true, GRADE_DISPLAY_TYPE_LETTER);
@@ -644,8 +647,11 @@ class grade_report_user extends grade_report {
                         $data['rank']['class'] = $class.' gradingerror';
                         $data['rank']['content'] = get_string('error');
                         } elseif ($grade_grade->is_hidden()) {
-                            $data['rank']['class'] = $class.' dimmed_text';
+                            $data['rank']['class'] = $class;
                             $data['rank']['content'] = '-';
+                            if ($this->canviewhidden) {
+                                $data['rank']['class'] .= ' dimmed_text';
+                            }
                     } else if (is_null($gradeval)) {
                         // no grade, no rank
                         $data['rank']['class'] = $class;
