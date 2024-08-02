@@ -3878,7 +3878,9 @@ class curl {
                         // Remove the "Authorization:" header, if any.
                         $headerredirect = array_filter(
                             $this->options['CURLOPT_HTTPHEADER'],
-                            fn($header) => strpos($header, 'Authorization:') === false
+                            function($header) {
+                                return strpos($header, 'Authorization:') === false;
+                            }
                         );
                         curl_setopt($curl, CURLOPT_HTTPHEADER, $headerredirect);
                     }
