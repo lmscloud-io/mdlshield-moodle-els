@@ -369,17 +369,20 @@ class api {
      * @return boolean
      */
     public static function delete_linked_login($linkedloginid) {
-        global $USER;
+        global $DB, $USER;
 
         if (\core\session\manager::is_loggedinas()) {
             throw new moodle_exception('notwhileloggedinas', 'auth_oauth2');
         }
 
-        $login = linked_login::get_record([
+        // On this version persistent::get_record() has no strictness argument, so look the record up
+        // directly with MUST_EXIST: another user's, unconfirmed or unknown login throws dml_missing_record_exception.
+        $record = $DB->get_record(linked_login::TABLE, [
             'id' => $linkedloginid,
             'userid' => $USER->id,
             'confirmtoken' => '',
-        ], MUST_EXIST);
+        ], '*', MUST_EXIST);
+        $login = new linked_login(0, $record);
 
         $context = context_user::instance($login->get('userid'));
         require_capability('auth/oauth2:managelinkedlogins', $context);
