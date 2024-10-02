@@ -93,9 +93,9 @@ class report_schedules extends system_report {
      */
     protected function can_view(): bool {
         $reportid = $this->get_parameter('reportid', 0, PARAM_INT);
-        $report = report::get_record(['id' => $reportid], MUST_EXIST);
+        $report = report::get_record(['id' => $reportid]);
 
-        return permission::can_edit_report($report);
+        return $report && permission::can_edit_report($report);
     }
 
     /**
