@@ -1454,11 +1454,11 @@ function data_print_template($template, $records, $data, $search='', $page=0, $r
             }
             $backtourl = new \moodle_url('/mod/data/view.php', $backtourlparams);
             $replacement[] = '<a href="'.$CFG->wwwroot.'/mod/data/edit.php?d='
-                             .$data->id.'&amp;rid='.$record->id.'&amp;sesskey='.sesskey().'&amp;backto='
+                             .$data->id.'&amp;rid='.$record->id.'&amp;backto='
                              . urlencode($backtourl->out(false)) .'">' .
                              $OUTPUT->pix_icon('t/edit', get_string('edit')) . '</a>';
             $replacement[] = '<a href="'.$CFG->wwwroot.'/mod/data/view.php?d='
-                             .$data->id.'&amp;delete='.$record->id.'&amp;sesskey='.sesskey().'">' .
+                             .$data->id.'&amp;delete='.$record->id.'">' .
                              $OUTPUT->pix_icon('t/delete', get_string('delete')) . '</a>';
         } else {
             $replacement[] = '';
