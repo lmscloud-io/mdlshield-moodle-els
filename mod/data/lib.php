@@ -1445,10 +1445,10 @@ function data_print_template($template, $records, $data, $search='', $page=0, $r
         $patterns[]='##delete##';
         if (data_user_can_manage_entry($record, $data, $context)) {
             $replacement[] = '<a href="'.$CFG->wwwroot.'/mod/data/edit.php?d='
-                             .$data->id.'&amp;rid='.$record->id.'&amp;sesskey='.sesskey().'">' .
+                             .$data->id.'&amp;rid='.$record->id.'">' .
                              $OUTPUT->pix_icon('t/edit', get_string('edit')) . '</a>';
             $replacement[] = '<a href="'.$CFG->wwwroot.'/mod/data/view.php?d='
-                             .$data->id.'&amp;delete='.$record->id.'&amp;sesskey='.sesskey().'">' .
+                             .$data->id.'&amp;delete='.$record->id.'">' .
                              $OUTPUT->pix_icon('t/delete', get_string('delete')) . '</a>';
         } else {
             $replacement[] = '';

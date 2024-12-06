@@ -99,11 +99,6 @@ if (has_capability('mod/data:managetemplates', $context)) {
     }
 }
 
-if ($rid) {
-    // When editing an existing record, we require the session key
-    require_sesskey();
-}
-
 // Get Group information for permission testing and record creation
 $currentgroup = groups_get_activity_group($cm);
 $groupmode = groups_get_activity_groupmode($cm);
