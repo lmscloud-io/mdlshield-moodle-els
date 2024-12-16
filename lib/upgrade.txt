@@ -2,6 +2,21 @@ This files describes API changes in core libraries and APIs,
 information provided here is intended especially for developers.
 
 === 3.11.18 ===
+
+* A new core\ip_utils::normalize_internet_address() method is created to
+sanitize an IP address, a range of IP addresses, a domain name or a
+wildcard domain matching pattern.
+
+Moodle previously allowed entries such as 192.168. or .moodle.org for
+certain variables (eg: $CFG->proxybypass). Since MDL-74289, these
+formats are no longer allowed. This method converts this informations
+into an authorized format. For example, 192.168. becomes 192.168.0.0/16
+and .moodle.org becomes *.moodle.org.
+
+Also a new core\ip_utils::normalize_internet_address_list() method is
+created. Based on core\ip_utils::normalize_internet_address(), this
+method normalizes a string containing a series of Internet addresses.
+
 * In enrollib.php, the method enrol_get_course_users() got an optional 5th parameter $usergroups that
   defaults to an empty array. Here, user group ids can be provided, to select enrolled users in a course
   that are also members of these groups.
