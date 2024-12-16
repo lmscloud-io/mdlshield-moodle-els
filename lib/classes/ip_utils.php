@@ -283,7 +283,7 @@ final class ip_utils {
         $address = str_replace([" ", "\n", "\r", "\t", "\v", "\x00"], '', strtolower($address));
 
         // Replace previous allowed "192.168." format to CIDR format (192.168.0.0/16).
-        if (str_ends_with($address, '.') && preg_match('/^[0-9\.]+$/', $address) === 1) {
+        if (substr($address, -1) === '.' && preg_match('/^[0-9\.]+$/', $address) === 1) {
             $count = substr_count($address, '.');
 
             // Remove final dot.
@@ -304,7 +304,7 @@ final class ip_utils {
         }
 
         // Replace previous allowed ".domain.tld" format to "*.domain.tld" format.
-        if (str_starts_with($address, '.')) {
+        if (strpos($address, '.') === 0) {
             $address = '*'.$address;
         }
 
