@@ -22,6 +22,8 @@
  * @package mod_feedback
  */
 
+use mod_feedback\manager;
+
 require_once("../../config.php");
 require_once("lib.php");
 require_once($CFG->libdir.'/tablelib.php');
@@ -144,6 +146,12 @@ echo $OUTPUT->header();
 echo $OUTPUT->heading(format_string($feedback->name));
 
 require('tabs.php');
+if (!manager::can_see_others_in_groups($cm)) {
+    // The user is not in a group so show message and exit.
+    echo $OUTPUT->notification(get_string('notingroup'));
+    echo $OUTPUT->footer();
+    exit();
+}
 
 /// Print the main part of the page
 ///////////////////////////////////////////////////////////////////////////

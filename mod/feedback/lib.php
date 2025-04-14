@@ -23,6 +23,8 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_feedback\manager;
+
 defined('MOODLE_INTERNAL') || die();
 
 // Include forms lib.
@@ -2845,25 +2847,27 @@ function feedback_extend_settings_navigation(settings_navigation $settings,
     }
 
     if (has_capability('mod/feedback:viewreports', $context)) {
-        $feedback = $PAGE->activityrecord;
-        if ($feedback->course == SITEID) {
-            $feedbacknode->add(get_string('analysis', 'feedback'),
-                    new moodle_url('/mod/feedback/analysis_course.php',
-                                    array('id' => $PAGE->cm->id)));
-        } else {
-            $feedbacknode->add(get_string('analysis', 'feedback'),
-                    new moodle_url('/mod/feedback/analysis.php',
-                                    array('id' => $PAGE->cm->id)));
-        }
-
-        $feedbacknode->add(get_string('show_entries', 'feedback'),
-                    new moodle_url('/mod/feedback/show_entries.php',
-                                    array('id' => $PAGE->cm->id)));
-
-        if ($feedback->anonymous == FEEDBACK_ANONYMOUS_NO AND $feedback->course != SITEID) {
-            $feedbacknode->add(get_string('show_nonrespondents', 'feedback'),
-                        new moodle_url('/mod/feedback/show_nonrespondents.php',
+        if (manager::can_see_others_in_groups($PAGE->cm)) {
+            $feedback = $PAGE->activityrecord;
+            if ($feedback->course == SITEID) {
+                $feedbacknode->add(get_string('analysis', 'feedback'),
+                        new moodle_url('/mod/feedback/analysis_course.php',
                                         array('id' => $PAGE->cm->id)));
+            } else {
+                $feedbacknode->add(get_string('analysis', 'feedback'),
+                        new moodle_url('/mod/feedback/analysis.php',
+                                        array('id' => $PAGE->cm->id)));
+            }
+
+            $feedbacknode->add(get_string('show_entries', 'feedback'),
+                        new moodle_url('/mod/feedback/show_entries.php',
+                                        array('id' => $PAGE->cm->id)));
+
+            if ($feedback->anonymous == FEEDBACK_ANONYMOUS_NO AND $feedback->course != SITEID) {
+                $feedbacknode->add(get_string('show_nonrespondents', 'feedback'),
+                            new moodle_url('/mod/feedback/show_nonrespondents.php',
+                                            array('id' => $PAGE->cm->id)));
+            }
         }
     }
 }
