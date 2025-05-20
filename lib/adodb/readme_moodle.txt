@@ -37,3 +37,7 @@ Notes:
    6. https://github.com/ADOdb/ADOdb/commit/f7b91c2a45e2c89868894f73a65a096fbc4c1a0f
    Some of the commits added properties and removed some codes to avoid adding new properties.
  * 2023-09-28 Added #[AllowDynamicProperties] above the ADOFetchObj class.
+
+Changelog:
+ * MDL-85375:
+   - Fix SQL injection in pg_insert_id() - https://github.com/ADOdb/ADOdb/commit/11107d6d6e5160b62e05dff8a3a2678cf0e3a426
