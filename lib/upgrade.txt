@@ -3,6 +3,9 @@ information provided here is intended especially for developers.
 
 === 4.0.13 ===
 
+* Add a new method has_valid_group in \core\report_helper that will return true or false depending if the user has a valid group. This is mainly
+  false in case the user is not in any group in SEPARATEGROUPS. Used in report_log and report_loglive.
+
 * The `\core\dataformat::get_format_instance` method is now public, and can be used to retrieve a writer instance for
   a given dataformat
 
