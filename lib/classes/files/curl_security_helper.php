@@ -338,6 +338,8 @@ class curl_security_helper extends curl_security_helper_base {
             throw new \coding_exception($exception);
         }
 
-        return array_map(fn($ip) => "$this->host:$this->allowedport:$ip", $this->allowedips);
+        return array_map(function($ip) {
+            return "$this->host:$this->allowedport:$ip";
+        }, $this->allowedips);
     }
 }
