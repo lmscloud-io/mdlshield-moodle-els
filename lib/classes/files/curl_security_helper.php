@@ -335,7 +335,7 @@ class curl_security_helper extends curl_security_helper_base {
     public function get_resolve_info(): array {
         if (empty($this->host || empty($this->allowedips) || empty($this->allowedport))) {
             $exception = 'In the curl_security_helper class, url_is_blocked() must be called before get_resolve_info() is called.';
-            throw new \core\exception\coding_exception($exception);
+            throw new \coding_exception($exception);
         }
 
         return array_map(fn($ip) => "$this->host:$this->allowedport:$ip", $this->allowedips);
