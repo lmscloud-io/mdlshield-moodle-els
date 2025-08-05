@@ -53,6 +53,10 @@ Feature: As a teacher, I can see users who have responded or not responded to a 
     # Go in as teacher and check the users who haven't completed it.
     Given I am on the Frogs "feedback activity" page logged in as <user>
     Then "Show responses" "link" <existsornot> in current page administration
+    # On this branch the feedback pages also show Analysis, Show responses and Show non-respondents tabs.
+    And "Show responses" "link" <existsornot>
+    And "Show non-respondents" "link" <existsornot>
+    And "Analysis" "link" <existsornot>
     Examples:
       | user     | existsornot      |
       | teacher1 | should exist     |

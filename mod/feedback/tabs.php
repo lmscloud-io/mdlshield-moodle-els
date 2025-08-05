@@ -63,7 +63,8 @@ if ($feedback->course == SITEID && has_capability('mod/feedback:mapcourse', $con
     $row[] = new tabobject('mapcourse', $mapurl->out(), get_string('mappedcourses', 'feedback'));
 }
 
-if (has_capability('mod/feedback:viewreports', $context)) {
+if (has_capability('mod/feedback:viewreports', $context) &&
+        \mod_feedback\manager::can_see_others_in_groups(get_fast_modinfo($feedback->course)->get_cm($usedid))) {
     if ($feedback->course == SITEID) {
         $analysisurl = new moodle_url('/mod/feedback/analysis_course.php', $urlparams);
     } else {
