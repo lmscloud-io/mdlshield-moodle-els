@@ -70,16 +70,16 @@ Feature: In a course with group mode, I can view the group report loglive page o
     Given I log in as "<user>"
     And I am on "<course>" course homepage
     When I navigate to "Reports" in current page administration
-    And "Live logs" "link" <shouldexist>
+    Then the "Report" select box <shouldcontain> "Live logs"
     And I log out
     Examples:
-      | course                | user     | shouldexist      |
-      | Course separate group | teacher1 | should exist     |
-      | Course separate group | teacher2 | should not exist |
-      | Course visible group  | teacher1 | should exist     |
-      | Course visible group  | teacher2 | should exist     |
-      | Course no group       | teacher1 | should exist     |
-      | Course no group       | teacher2 | should exist     |
+      | course                | user     | shouldcontain      |
+      | Course separate group | teacher1 | should contain     |
+      | Course separate group | teacher2 | should not contain |
+      | Course visible group  | teacher1 | should contain     |
+      | Course visible group  | teacher2 | should contain     |
+      | Course no group       | teacher1 | should contain     |
+      | Course no group       | teacher2 | should contain     |
 
   Scenario Outline: As a non editing teacher not in a group, I can not view the live report logs.
     Given I log in as "<user>"
