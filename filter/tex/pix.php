@@ -18,6 +18,7 @@ define('NO_MOODLE_COOKIES', true); // Because it interferes with caching
     require_once($CFG->dirroot.'/filter/tex/latex.php');
 
     $cmd    = '';               // Initialise these variables
+    $status = null;             // Must be int|null for filter_tex_exec().
 
     $relativepath = get_file_argument();
 
