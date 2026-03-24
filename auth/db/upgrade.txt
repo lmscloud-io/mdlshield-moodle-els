@@ -1,6 +1,12 @@
 This files describes API changes in /auth/db/*,
 information provided here is intended especially for developers.
 
+=== 4.0.12+ ===
+
+* The auth_plugin_db::ext_addslashes() method has been deprecated, because external database
+  queries now use parameterised statements instead. As a result, the 'sybasequoting' setting
+  has also been removed, since it was only ever used by that method (MDL-88138).
+
 === 3.3 ===
 
 * The config.html file was migrated to use the admin settings API.
