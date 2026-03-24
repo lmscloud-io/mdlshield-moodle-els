@@ -83,9 +83,9 @@ class auth_plugin_db extends auth_plugin_base {
 
             $authdb = $this->db_init();
 
-            $rs = $authdb->Execute("SELECT *
+            $rs = $this->ext_execute($authdb, "SELECT *
                                       FROM {$this->config->table}
-                                     WHERE {$this->config->fielduser} = '".$this->ext_addslashes($extusername)."'");
+                                     WHERE {$this->config->fielduser} = ?", [$extusername]);
             if (!$rs) {
                 $authdb->Close();
                 debugging(get_string('auth_dbcantconnect','auth_db'));
@@ -111,9 +111,9 @@ class auth_plugin_db extends auth_plugin_base {
 
             $authdb = $this->db_init();
 
-            $rs = $authdb->Execute("SELECT {$this->config->fieldpass}
+            $rs = $this->ext_execute($authdb, "SELECT {$this->config->fieldpass}
                                       FROM {$this->config->table}
-                                     WHERE {$this->config->fielduser} = '".$this->ext_addslashes($extusername)."'");
+                                     WHERE {$this->config->fielduser} = ?", [$extusername]);
             if (!$rs) {
                 $authdb->Close();
                 debugging(get_string('auth_dbcantconnect','auth_db'));
@@ -172,6 +172,29 @@ class auth_plugin_db extends auth_plugin_base {
     }
 
     /**
+     * Execute a parameterised query against the external database.
+     *
+     * The plain ADOdb oci8 family of drivers binds values by name (:0, :1, ...) and does not
+     * understand '?' placeholders, so they are rewritten for those drivers only. Values are
+     * always bound, never embedded in the SQL.
+     *
+     * @param ADOConnection $authdb
+     * @param string $sql SQL using '?' placeholders
+     * @param array $params
+     * @return ADORecordSet|bool
+     */
+    protected function ext_execute($authdb, $sql, array $params) {
+        if ($authdb instanceof ADODB_oci8 && !($authdb instanceof ADODB_oci8po)) {
+            $sqlarr = explode('?', $sql);
+            $sql = $sqlarr[0];
+            for ($i = 1, $max = count($sqlarr); $i < $max; $i++) {
+                $sql .= ':' . ($i - 1) . $sqlarr[$i];
+            }
+        }
+        return $authdb->Execute($sql, array_values($params));
+    }
+
+    /**
      * Returns user attribute mappings between moodle and the external database.
      *
      * @return array
@@ -226,9 +249,9 @@ class auth_plugin_db extends auth_plugin_base {
             $select = implode(', ', $select);
             $sql = "SELECT $select
                       FROM {$this->config->table}
-                     WHERE {$this->config->fielduser} = '".$this->ext_addslashes($extusername)."'";
+                     WHERE {$this->config->fielduser} = ?";
 
-            if ($rs = $authdb->Execute($sql)) {
+            if ($rs = $this->ext_execute($authdb, $sql, [$extusername])) {
                 if (!$rs->EOF) {
                     $fields = $rs->FetchRow();
                     // Convert the associative array to an array of its values so we don't have to worry about the case of its keys.
@@ -497,9 +520,9 @@ class auth_plugin_db extends auth_plugin_base {
 
         $authdb = $this->db_init();
 
-        $rs = $authdb->Execute("SELECT *
+        $rs = $this->ext_execute($authdb, "SELECT *
                                   FROM {$this->config->table}
-                                 WHERE {$this->config->fielduser} = '".$this->ext_addslashes($extusername)."' ");
+                                 WHERE {$this->config->fielduser} = ?", [$extusername]);
 
         if (!$rs) {
             throw new \moodle_exception('auth_dbcantconnect', 'auth_db');
@@ -582,7 +605,8 @@ class auth_plugin_db extends auth_plugin_base {
 
         $authdb = $this->db_init();
 
-        $update = array();
+        $update = [];
+        $params = [];
         foreach($curruser as $key=>$value) {
             if ($key == 'username') {
                 continue; // Skip this.
@@ -599,14 +623,16 @@ class auth_plugin_db extends auth_plugin_base {
                 $nuvalue = $nuvalue['text'];
             }
             if ($nuvalue != $value) {
-                $update[] = $this->config->{"field_map_$key"}."='".$this->ext_addslashes(core_text::convert($nuvalue, 'utf-8', $this->config->extencoding))."'";
+                $update[] = $this->config->{"field_map_$key"} . " = ?";
+                $params[] = core_text::convert($nuvalue, 'utf-8', $this->config->extencoding);
             }
         }
         if (!empty($update)) {
+            $params[] = $extusername;
             $sql = "UPDATE {$this->config->table}
                        SET ".implode(',', $update)."
                      WHERE {$this->config->fielduser} = ?";
-            if (!$authdb->Execute($sql, array($this->ext_addslashes($extusername)))) {
+            if (!$this->ext_execute($authdb, $sql, $params)) {
                 throw new \moodle_exception('auth_dbupdateerror', 'auth_db');
             }
         }
@@ -693,10 +719,13 @@ class auth_plugin_db extends auth_plugin_base {
     /**
      * Add slashes, we can not use placeholders or system functions.
      *
+     * @deprecated since Moodle 4.3 MDL-88138 - use parameterised queries instead.
      * @param string $text
      * @return string
      */
     function ext_addslashes($text) {
+        debugging('auth_plugin_db::ext_addslashes() is deprecated, please use parameterised queries instead.',
+            DEBUG_DEVELOPER);
         if (empty($this->config->sybasequoting)) {
             $text = str_replace('\\', '\\\\', $text);
             $text = str_replace(array('\'', '"', "\0"), array('\\\'', '\\"', '\\0'), $text);
