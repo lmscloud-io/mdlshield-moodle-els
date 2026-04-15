@@ -1658,7 +1658,7 @@ class api {
             });
             $otheruser = reset($otheruser);
             // Check if the user still exists in the system.
-            if (!$otheruser || !\core\user::is_real_user($otheruser->id, true)) {
+            if (!$otheruser || !\core_user::is_real_user($otheruser->id, true)) {
                 return false;
             }
             return self::can_contact_user($otheruser->id, $userid);
