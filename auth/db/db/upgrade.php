@@ -47,11 +47,11 @@ function xmldb_auth_db_upgrade($oldversion) {
     // Automatically generated Moodle v4.0.0 release upgrade line.
     // Put any upgrade step following this.
 
-    if ($oldversion < 2022041901) {
+    if ($oldversion < 2022041900.01) {
         // Remove the sybasequoting setting since all queries now use parameterized statements.
         unset_config('sybasequoting', 'auth_db');
 
-        upgrade_plugin_savepoint(true, 2022041901, 'auth', 'db');
+        upgrade_plugin_savepoint(true, 2022041900.01, 'auth', 'db');
     }
 
     return true;
