@@ -83,7 +83,7 @@ class auth_plugin_db extends auth_plugin_base {
 
             $authdb = $this->db_init();
 
-            $rs = $authdb->Execute("SELECT *
+            $rs = $this->ext_execute($authdb, "SELECT *
                                       FROM {$this->config->table}
                                      WHERE {$this->config->fielduser} = ?", [$extusername]);
             if (!$rs) {
@@ -111,7 +111,7 @@ class auth_plugin_db extends auth_plugin_base {
 
             $authdb = $this->db_init();
 
-            $rs = $authdb->Execute("SELECT {$this->config->fieldpass}
+            $rs = $this->ext_execute($authdb, "SELECT {$this->config->fieldpass}
                                       FROM {$this->config->table}
                                      WHERE {$this->config->fielduser} = ?", [$extusername]);
             if (!$rs) {
@@ -228,7 +228,7 @@ class auth_plugin_db extends auth_plugin_base {
                       FROM {$this->config->table}
                      WHERE {$this->config->fielduser} = ?";
 
-            if ($rs = $authdb->Execute($sql, [$extusername])) {
+            if ($rs = $this->ext_execute($authdb, $sql, [$extusername])) {
                 if (!$rs->EOF) {
                     $fields = $rs->FetchRow();
                     // Convert the associative array to an array of its values so we don't have to worry about the case of its keys.
@@ -497,7 +497,7 @@ class auth_plugin_db extends auth_plugin_base {
 
         $authdb = $this->db_init();
 
-        $rs = $authdb->Execute("SELECT *
+        $rs = $this->ext_execute($authdb, "SELECT *
                                   FROM {$this->config->table}
                                  WHERE {$this->config->fielduser} = ?", [$extusername]);
 
@@ -609,7 +609,7 @@ class auth_plugin_db extends auth_plugin_base {
             $sql = "UPDATE {$this->config->table}
                        SET ".implode(',', $update)."
                      WHERE {$this->config->fielduser} = ?";
-            if (!$authdb->Execute($sql, $params)) {
+            if (!$this->ext_execute($authdb, $sql, $params)) {
                 throw new \moodle_exception('auth_dbupdateerror', 'auth_db');
             }
         }
@@ -709,6 +709,30 @@ class auth_plugin_db extends auth_plugin_base {
             $text = str_replace("'", "''", $text);
         }
         return $text;
+    }
+
+    /**
+     * Execute a parameterised query against the external database.
+     *
+     * The plain ADOdb oci8 drivers (oci8, oci805, oci8quercus) only bind Oracle named
+     * parameters (:0, :1, ...) and do not translate '?' placeholders the way oci8po does,
+     * so the placeholders are rewritten for those drivers.
+     *
+     * @param ADOConnection $authdb External database connection.
+     * @param string $sql SQL using '?' placeholders.
+     * @param array $params Positional parameter values.
+     * @return ADORecordSet|false
+     */
+    protected function ext_execute($authdb, string $sql, array $params) {
+        $params = array_values($params);
+        if ($authdb instanceof ADODB_oci8 && !($authdb instanceof ADODB_oci8po)) {
+            $parts = explode('?', $sql);
+            $sql = array_shift($parts);
+            foreach ($parts as $index => $part) {
+                $sql .= ':' . $index . $part;
+            }
+        }
+        return $authdb->Execute($sql, $params);
     }
 
     /**
