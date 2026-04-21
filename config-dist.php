@@ -749,6 +749,10 @@ $CFG->admin = 'admin';
 // Settings this to anonymous will enable CORS requests for media elements to have the credentials
 // flag set to 'same-origin'. This may be needed when using tool_objectfs as an alternative file
 // system with CloudFront configured.
+//
+// Maximum character length for a user profile description.
+//      define('USER_DESCRIPTION_MAX_LENGTH', 50000);
+//
 
 //=========================================================================
 // 7. SETTINGS FOR DEVELOPMENT SERVERS - not intended for production use!!!
