@@ -67,8 +67,9 @@ if ($hassiteconfig && moodle_needs_upgrading()) {
 if (get_home_page() != HOMEPAGE_SITE) {
     // Redirect logged-in users to My Moodle overview if required.
     $redirect = optional_param('redirect', 1, PARAM_BOOL);
-    if (optional_param('setdefaulthome', false, PARAM_BOOL)) {
+    if (optional_param('setdefaulthome', false, PARAM_BOOL) && confirm_sesskey()) {
         set_user_preference('user_home_page_preference', HOMEPAGE_SITE);
+        redirect($PAGE->url);
     } else if (!empty($CFG->defaulthomepage) && ($CFG->defaulthomepage == HOMEPAGE_MY) && $redirect === 1) {
         redirect($CFG->wwwroot .'/my/');
     } else if (!empty($CFG->defaulthomepage) && ($CFG->defaulthomepage == HOMEPAGE_USER)) {
@@ -76,14 +77,17 @@ if (get_home_page() != HOMEPAGE_SITE) {
         if ($frontpagenode) {
             $frontpagenode->add(
                 get_string('makethismyhome'),
-                new moodle_url('/', array('setdefaulthome' => true)),
-                navigation_node::TYPE_SETTING);
+                new moodle_url('/', ['setdefaulthome' => 1, 'sesskey' => sesskey()]),
+                navigation_node::TYPE_SETTING,
+            );
         } else {
             $frontpagenode = $PAGE->settingsnav->add(get_string('frontpagesettings'), null, navigation_node::TYPE_SETTING, null);
             $frontpagenode->force_open();
-            $frontpagenode->add(get_string('makethismyhome'),
-                new moodle_url('/', array('setdefaulthome' => true)),
-                navigation_node::TYPE_SETTING);
+            $frontpagenode->add(
+                get_string('makethismyhome'),
+                new moodle_url('/', ['setdefaulthome' => 1, 'sesskey' => sesskey()]),
+                navigation_node::TYPE_SETTING,
+            );
         }
     }
 }
