@@ -74,9 +74,12 @@ class user_profile_fields {
      * @return profile_field_base[]
      */
     private function get_user_profile_fields(): array {
-        return array_filter(profile_get_user_fields_with_data(0), static function(profile_field_base $profilefield): bool {
-            return $profilefield->is_visible();
-        });
+        // Specify a "non-empty" userid here, that won't match a real user account.
+        return array_filter(profile_get_user_fields_with_data(\core_user::SUPPORT_USER),
+            static function(profile_field_base $profilefield): bool {
+                return $profilefield->is_visible(context_system::instance());
+            }
+        );
     }
 
     /**
