@@ -1,6 +1,14 @@
 This file describes API changes in /reportbuilder/*
 Information provided here is intended especially for developers.
 
+=== 4.0.12+ ===
+
+* The `get_active_conditions` method of the base report and datasource classes accepts a new `$checkavailable` parameter
+  (default true). The report table passes false, so that conditions added to a custom report are always applied to the
+  report output, even when they are otherwise unavailable to the current user (e.g. hidden user profile fields)
+* User profile field columns and filters are now always added to the user entity, with their availability determined
+  by the visibility of each field to the current user
+
 === 4.0.8 ===
 
 * New database helper method `sql_replace_parameter_names` to help ensure uniqueness of parameters within an expression (where

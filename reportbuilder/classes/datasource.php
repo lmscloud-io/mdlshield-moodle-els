@@ -251,15 +251,18 @@ abstract class datasource extends base {
     /**
      * Return all configured report conditions
      *
+     * @param bool $checkavailable
      * @return filter[]
      */
-    public function get_active_conditions(): array {
+    public function get_active_conditions(bool $checkavailable = true): array {
         $conditions = [];
 
         $activeconditions = filter_model::get_condition_records($this->get_report_persistent()->get('id'), 'filterorder');
         foreach ($activeconditions as $condition) {
             $instance = $this->get_condition($condition->get('uniqueidentifier'));
-            if ($instance !== null && $instance->get_is_available()) {
+
+            // Ensure the condition is still present and available (if checking available status).
+            if ($instance !== null && (!$checkavailable || $instance->get_is_available())) {
                 $conditions[$instance->get_unique_identifier()] = $instance->set_persistent($condition);
             }
         }

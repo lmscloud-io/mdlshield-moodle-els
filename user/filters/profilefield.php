@@ -69,18 +69,25 @@ class user_filter_profilefield extends user_filter_type {
     }
 
     /**
-     * Returns an array of custom profile fields
+     * Returns an array of custom profile fields that are visible to the current user
      * @return array of profile fields
      */
     public function get_profile_fields() {
         global $CFG;
         require_once($CFG->dirroot . '/user/profile/lib.php');
 
-        $fieldrecords = profile_get_custom_fields();
-        foreach ($fieldrecords as $key => $fieldrecord) {
-            $fieldrecords[$key]->name = format_string($fieldrecords[$key]->name, false, ['context' => context_system::instance()]);
+        // Specify a "non-empty" userid here, that won't match a real user account, so that field visibility is checked
+        // correctly for the current user.
+        $fields = [];
+        foreach (profile_get_user_fields_with_data(\core_user::SUPPORT_USER) as $profilefield) {
+            if ($profilefield->is_visible(context_system::instance())) {
+                $fields[$profilefield->fieldid] = format_string($profilefield->field->name, false,
+                    ['context' => context_system::instance()]);
+            }
         }
-        $fields = array_combine(array_keys($fieldrecords), array_column($fieldrecords, 'name'));
+        if (empty($fields)) {
+            return [];
+        }
         core_collator::asort($fields);
         $res = array(0 => get_string('anyfield', 'filters'));
 
@@ -147,9 +154,11 @@ class user_filter_profilefield extends user_filter_type {
         static $counter = 0;
         $name = 'ex_profilefield'.$counter++;
 
+        // If there are no profile fields visible to the current user, or the selected field is not visible to them, then
+        // return a neutral condition (so that the field cannot be used to filter users).
         $profilefields = $this->get_profile_fields();
         if (empty($profilefields)) {
-            return '';
+            return ['1=1', []];
         }
 
         $profile  = $data['profile'];
@@ -158,7 +167,7 @@ class user_filter_profilefield extends user_filter_type {
 
         $params = array();
         if (!array_key_exists($profile, $profilefields)) {
-            return array('', array());
+            return ['1=1', []];
         }
 
         $where = "";
@@ -204,6 +213,15 @@ class user_filter_profilefield extends user_filter_type {
                 $where = " AND $where";
             }
             $where = "fieldid=$profile $where";
+        } else {
+            // Any field, limited to those visible to the current user.
+            [$fieldsql, $fieldparams] = $DB->get_in_or_equal(array_diff(array_keys($profilefields), [0]), SQL_PARAMS_NAMED,
+                "{$name}fld");
+            if ($where !== '') {
+                $where = " AND $where";
+            }
+            $where = "fieldid {$fieldsql} {$where}";
+            $params = array_merge($params, $fieldparams);
         }
         if ($where !== '') {
             $where = "WHERE $where";

@@ -69,14 +69,13 @@ class user_profile_fields {
     }
 
     /**
-     * Retrieves the list of available/visible user profile fields
+     * Retrieves the list of user profile fields (availability of each is determined by their visibility)
      *
      * @return profile_field_base[]
      */
     private function get_user_profile_fields(): array {
-        return array_filter(profile_get_user_fields_with_data(0), static function(profile_field_base $profilefield): bool {
-            return $profilefield->is_visible();
-        });
+        // Specify a "non-empty" userid here, that won't match a real user account.
+        return profile_get_user_fields_with_data(\core_user::SUPPORT_USER);
     }
 
     /**
@@ -145,7 +144,8 @@ class user_profile_fields {
                 ->add_field($columnfieldsql, 'data')
                 ->set_type($columntype)
                 ->set_is_sortable($columntype !== column::TYPE_LONGTEXT)
-                ->add_callback([$this, 'format_profile_field'], $profilefield);
+                ->add_callback([$this, 'format_profile_field'], $profilefield)
+                ->set_is_available($profilefield->is_visible(context_system::instance()));
 
             $columns[] = $column;
         }
@@ -209,7 +209,8 @@ class user_profile_fields {
                 ->add_joins($this->get_joins())
                 ->add_join("LEFT JOIN {user_info_data} {$userinfotablealias} " .
                     "ON {$userinfotablealias}.userid = {$this->usertablefieldalias} " .
-                    "AND {$userinfotablealias}.fieldid = {$profilefield->fieldid}");
+                    "AND {$userinfotablealias}.fieldid = {$profilefield->fieldid}")
+                ->set_is_available($profilefield->is_visible(context_system::instance()));
 
             // If menu type then set filter options as appropriate.
             if ($profilefield->field->datatype === 'menu') {
