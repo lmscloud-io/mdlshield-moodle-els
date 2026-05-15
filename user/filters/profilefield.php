@@ -76,15 +76,45 @@ class user_filter_profilefield extends user_filter_type {
         global $CFG;
         require_once($CFG->dirroot . '/user/profile/lib.php');
 
+        $visiblefieldids = $this->get_visible_profile_field_ids();
+
         $fieldrecords = profile_get_custom_fields();
         foreach ($fieldrecords as $key => $fieldrecord) {
+            if (!in_array((int) $key, $visiblefieldids, true)) {
+                unset($fieldrecords[$key]);
+                continue;
+            }
             $fieldrecords[$key]->name = format_string($fieldrecords[$key]->name, false, ['context' => context_system::instance()]);
+        }
+        if (empty($fieldrecords)) {
+            return [];
         }
         $fields = array_combine(array_keys($fieldrecords), array_column($fieldrecords, 'name'));
         core_collator::asort($fields);
         $res = array(0 => get_string('anyfield', 'filters'));
 
         return $res + $fields;
+    }
+
+    /**
+     * Returns the ids of the custom profile fields the current user is allowed to see
+     *
+     * A "non-empty" userid (that of the support user) is specified, so it won't match a real user account and the
+     * visibility checks of each field are done against the system context.
+     *
+     * @return int[]
+     */
+    protected function get_visible_profile_field_ids(): array {
+        global $CFG;
+        require_once($CFG->dirroot . '/user/profile/lib.php');
+
+        $fieldids = [];
+        foreach (profile_get_user_fields_with_data(core_user::SUPPORT_USER) as $profilefield) {
+            if ($profilefield->is_visible()) {
+                $fieldids[] = (int) $profilefield->fieldid;
+            }
+        }
+        return $fieldids;
     }
 
     /**
@@ -131,6 +161,11 @@ class user_filter_profilefield extends user_filter_type {
                 return false;
             }
 
+            if (!array_key_exists((int)$formdata->$profile, $profilefields)) {
+                // The profile field is not visible to the current user.
+                return false;
+            }
+
             return array('value'    => (string)$formdata->$field,
                          'operator' => (int)$formdata->$operator,
                          'profile'  => (int)$formdata->$profile);
@@ -149,7 +184,8 @@ class user_filter_profilefield extends user_filter_type {
 
         $profilefields = $this->get_profile_fields();
         if (empty($profilefields)) {
-            return '';
+            // No profile fields visible to the current user, ignore the filter.
+            return array('1=1', array());
         }
 
         $profile  = $data['profile'];
@@ -158,7 +194,8 @@ class user_filter_profilefield extends user_filter_type {
 
         $params = array();
         if (!array_key_exists($profile, $profilefields)) {
-            return array('', array());
+            // The profile field is not visible to the current user, ignore the filter.
+            return array('1=1', array());
         }
 
         $where = "";
@@ -204,6 +241,16 @@ class user_filter_profilefield extends user_filter_type {
                 $where = " AND $where";
             }
             $where = "fieldid=$profile $where";
+        } else {
+            // Any field: only search the profile fields visible to the current user.
+            $visiblefieldids = array_keys($profilefields);
+            $visiblefieldids = array_values(array_diff($visiblefieldids, [0]));
+            list($fieldsql, $fieldparams) = $DB->get_in_or_equal($visiblefieldids, SQL_PARAMS_NAMED, $name . 'fld');
+            $params += $fieldparams;
+            if ($where !== '') {
+                $where = " AND $where";
+            }
+            $where = "fieldid $fieldsql $where";
         }
         if ($where !== '') {
             $where = "WHERE $where";
