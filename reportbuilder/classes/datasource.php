@@ -318,31 +318,37 @@ abstract class datasource extends base {
     /**
      * Return all configured report conditions
      *
+     * @param bool $checkavailable
      * @return filter[]
      */
-    public function get_active_conditions(): array {
+    public function get_active_conditions(bool $checkavailable = true): array {
         $reportid = $this->get_report_persistent()->get('id');
+
+        // Conditions are cached separately according to whether their available status was checked.
+        $cachekey = (int) $checkavailable;
 
         // Determine whether we already retrieved the conditions since the report was last modified.
         self::$elementsmodified += [$reportid => -1];
-        if ($this->activeconditions !== null && $this->activeconditions['builttime'] > self::$elementsmodified[$reportid]) {
-            return $this->activeconditions['values'];
+        if (isset($this->activeconditions[$cachekey]) &&
+                $this->activeconditions[$cachekey]['builttime'] > self::$elementsmodified[$reportid]) {
+
+            return $this->activeconditions[$cachekey]['values'];
         }
 
-        $this->activeconditions = ['builttime' => microtime(true), 'values' => []];
+        $this->activeconditions[$cachekey] = ['builttime' => microtime(true), 'values' => []];
 
         $activeconditions = filter_model::get_condition_records($reportid, 'filterorder');
         foreach ($activeconditions as $condition) {
             $instance = $this->get_condition($condition->get('uniqueidentifier'));
 
-            // Ensure the condition is still present and available.
-            if ($instance !== null && $instance->get_is_available()) {
-                $this->activeconditions['values'][$instance->get_unique_identifier()] =
+            // Ensure the condition is still present and available (if checking available status).
+            if ($instance !== null && (!$checkavailable || $instance->get_is_available())) {
+                $this->activeconditions[$cachekey]['values'][$instance->get_unique_identifier()] =
                     $instance->set_persistent($condition);
             }
         }
 
-        return $this->activeconditions['values'];
+        return $this->activeconditions[$cachekey]['values'];
     }
 
     /**
