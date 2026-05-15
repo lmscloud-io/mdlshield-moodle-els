@@ -341,36 +341,41 @@ abstract class datasource extends base {
      * Override parent method, returning only those conditions specifically added to the custom report (rather than all that are
      * available)
      *
+     * @param bool $checkavailable
      * @return filter[]
      */
-    public function get_active_conditions(): array {
+    public function get_active_conditions(bool $checkavailable = true): array {
         $reportid = $this->get_report_persistent()->get('id');
+
+        // Conditions are cached separately according to whether their available status was checked.
+        $cachekey = (int) $checkavailable;
 
         // Determine whether we already retrieved the conditions since the report was last modified.
         self::$elementsmodified += [$reportid => -1];
-        if ($this->activeconditions !== null && $this->activeconditions['builttime'] > self::$elementsmodified[$reportid]) {
-            return $this->activeconditions['values'];
+        $cached = $this->activeconditions[$cachekey] ?? null;
+        if ($cached !== null && $cached['builttime'] > self::$elementsmodified[$reportid]) {
+            return $cached['values'];
         }
 
-        $this->activeconditions = ['builttime' => microtime(true), 'values' => []];
+        $this->activeconditions[$cachekey] = ['builttime' => microtime(true), 'values' => []];
 
         $activeconditions = filter_model::get_condition_records($reportid, 'filterorder');
         foreach ($activeconditions as $condition) {
             $instance = $this->get_condition($condition->get('uniqueidentifier'));
 
-            // Ensure the condition is still present and available.
-            if ($instance !== null && $instance->get_is_available()) {
+            // Ensure the condition is still present and available (if checking available status).
+            if ($instance !== null && (!$checkavailable || $instance->get_is_available())) {
                 if ($instance->get_is_deprecated()) {
                     debugging("The condition '{$instance->get_unique_identifier()}' is deprecated, please do not use it any more." .
                         " {$instance->get_is_deprecated_message()}", DEBUG_DEVELOPER);
                 }
 
-                $this->activeconditions['values'][$instance->get_unique_identifier()] =
+                $this->activeconditions[$cachekey]['values'][$instance->get_unique_identifier()] =
                     $instance->set_persistent($condition);
             }
         }
 
-        return $this->activeconditions['values'];
+        return $this->activeconditions[$cachekey]['values'];
     }
 
     /**
