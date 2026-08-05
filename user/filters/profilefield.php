@@ -77,6 +77,14 @@ class user_filter_profilefield extends user_filter_type {
         require_once($CFG->dirroot . '/user/profile/lib.php');
 
         $fieldrecords = profile_get_custom_fields();
+
+        // Remove fields not visible to the current user, specifying a "non-empty" userid that won't match a real user account.
+        foreach (profile_get_user_fields_with_data(\core_user::SUPPORT_USER) as $profilefield) {
+            if (!$profilefield->is_visible(context_system::instance())) {
+                unset($fieldrecords[$profilefield->fieldid]);
+            }
+        }
+
         foreach ($fieldrecords as $key => $fieldrecord) {
             $fieldrecords[$key]->name = format_string($fieldrecords[$key]->name, false, ['context' => context_system::instance()]);
         }
@@ -204,10 +212,17 @@ class user_filter_profilefield extends user_filter_type {
                 $where = " AND $where";
             }
             $where = "fieldid=$profile $where";
+        } else {
+            // Any field, limited to those visible to the current user.
+            [$fieldsql, $fieldparams] = $DB->get_in_or_equal(array_keys(array_diff_key($profilefields, [0 => null])),
+                SQL_PARAMS_NAMED, $name . 'fld', true, 0);
+            if ($where !== '') {
+                $where = " AND $where";
+            }
+            $where = "fieldid $fieldsql $where";
+            $params = array_merge($params, $fieldparams);
         }
-        if ($where !== '') {
-            $where = "WHERE $where";
-        }
+        $where = "WHERE $where";
         return array("id $op (SELECT userid FROM {user_info_data} $where)", $params);
     }
 

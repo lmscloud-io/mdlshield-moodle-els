@@ -69,17 +69,13 @@ class user_profile_fields {
     }
 
     /**
-     * Retrieves the list of available/visible user profile fields
+     * Retrieves the list of user profile fields (availability of each is determined by columns/filters)
      *
      * @return profile_field_base[]
      */
     private function get_user_profile_fields(): array {
         // Specify a "non-empty" userid here, that won't match a real user account.
-        return array_filter(profile_get_user_fields_with_data(\core_user::SUPPORT_USER),
-            static function(profile_field_base $profilefield): bool {
-                return $profilefield->is_visible(context_system::instance());
-            }
-        );
+        return profile_get_user_fields_with_data(\core_user::SUPPORT_USER);
     }
 
     /**
@@ -189,7 +185,8 @@ class user_profile_fields {
 
                     $field->data = $value;
                     return (string) $field->display_data();
-                }, $profilefield);
+                }, $profilefield)
+                ->set_is_available($profilefield->is_visible(context_system::instance()));
         }
 
         return $columns;
@@ -248,7 +245,8 @@ class user_profile_fields {
                 $params
             ))
                 ->add_joins($this->get_joins())
-                ->add_join($this->get_table_join($profilefield));
+                ->add_join($this->get_table_join($profilefield))
+                ->set_is_available($profilefield->is_visible(context_system::instance()));
 
             // If menu type then set filter options as appropriate.
             if ($profilefield->field->datatype === 'menu') {
