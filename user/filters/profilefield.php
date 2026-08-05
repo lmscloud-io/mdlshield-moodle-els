@@ -160,19 +160,18 @@ class user_filter_profilefield extends user_filter_type {
         static $counter = 0;
         $name = 'ex_profilefield'.$counter++;
 
-        $profilefields = $this->get_profile_fields();
-        if (empty($profilefields)) {
-            return '';
-        }
-
         $profile  = $data['profile'];
         $operator = $data['operator'];
         $value    = $data['value'];
 
-        $params = array();
-        if (!array_key_exists($profile, $profilefields)) {
-            return array('', array());
+        // If no fields are visible, or the stored field is no longer present/visible to the current user, then the filter
+        // is ignored. Return a neutral condition, as the caller always expects an array containing valid SQL.
+        $profilefields = $this->get_profile_fields();
+        if (empty($profilefields) || !array_key_exists($profile, $profilefields)) {
+            return ['1=1', []];
         }
+
+        $params = array();
 
         $where = "";
         $op = " IN ";

@@ -1,7 +1,7 @@
 This file describes API changes in /reportbuilder/*
 Information provided here is intended especially for developers.
 
-=== 4.3.13 ===
+=== 4.3.12+ ===
 
 * The `get_active_conditions` method of the base report and datasource classes now accepts an optional `$checkavailable`
   parameter (default true). Report output passes false, so conditions added to a custom report are always applied even when they
