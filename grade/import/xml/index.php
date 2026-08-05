@@ -68,14 +68,8 @@ if ($data = $mform->get_data()) {
         }
 
     } else if (empty($data->key)) {
-        print_grade_page_head(
-            courseid: $COURSE->id,
-            active_type: 'import',
-            active_plugin: 'xml',
-            heading: get_string('importxml', 'grades'),
-            headerhelpidentifier: 'importxml',
-            headerhelpcomponent: 'gradeimport_xml'
-        );
+        print_grade_page_head($COURSE->id, 'import', 'xml',
+                              get_string('importxml', 'grades'), false, false, true, 'importxml', 'gradeimport_xml');
         gradeimport_xml_fetch_and_commit($course, $data->url, $data->feedback, true);
         echo $OUTPUT->footer();
         die;
