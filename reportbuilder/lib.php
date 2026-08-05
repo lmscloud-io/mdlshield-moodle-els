@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-use core\exception\invalid_parameter_exception;
+use invalid_parameter_exception as invalid_parameter_exception;
 use core\output\inplace_editable;
 use core_reportbuilder\form\audience;
 use core_reportbuilder\form\filter;

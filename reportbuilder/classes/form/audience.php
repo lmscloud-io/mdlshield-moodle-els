@@ -19,7 +19,7 @@ declare(strict_types=1);
 namespace core_reportbuilder\form;
 
 use context;
-use core\exception\invalid_parameter_exception;
+use invalid_parameter_exception as invalid_parameter_exception;
 use core_form\dynamic_form;
 use core_reportbuilder\local\audiences\base;
 use core_reportbuilder\output\audience_heading_editable;
