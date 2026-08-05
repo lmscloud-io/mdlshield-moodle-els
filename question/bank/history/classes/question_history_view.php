@@ -152,9 +152,8 @@ class question_history_view extends view {
         }
 
         // Build the where clause.
-        $entryid = "qbe.id = $this->entryid";
         // Changes done here to get the questions only for the passed entryid.
-        $tests = ['q.parent = 0', $entryid];
+        $tests = ['q.parent = 0', 'qbe.id = :entryid'];
         $this->sqlparams = [];
         foreach ($this->searchconditions as $searchcondition) {
             if ($searchcondition->where()) {
@@ -164,6 +163,8 @@ class question_history_view extends view {
                 $this->sqlparams = array_merge($this->sqlparams, $searchcondition->params());
             }
         }
+        // Merged last so that a search condition cannot replace the entry id value.
+        $this->sqlparams = array_merge($this->sqlparams, ['entryid' => $this->entryid]);
         // Build the SQL.
         $sql = ' FROM {question} q ' . implode(' ', $joins);
         $sql .= ' WHERE ' . implode(' AND ', $tests);
