@@ -9,6 +9,10 @@ information provided here is intended especially for developers.
 * The `\core\dataformat::get_format_instance` method is now public, and can be used to retrieve a writer instance for
   a given dataformat
 
+* set_moodle_cookie() and get_moodle_cookie() now use \core\encryption instead of rc4encrypt()/rc4decrypt() for the
+  MOODLEID1_ cookie (from MDL-81940). Existing RC4 cookies are no longer accepted. complete_user_login() relies on this
+  cookie to decide whether to send a new login notification (MDL-87817).
+
 === 4.0.12 ===
 
 * A new core\ip_utils::normalize_internet_address() method is created to
