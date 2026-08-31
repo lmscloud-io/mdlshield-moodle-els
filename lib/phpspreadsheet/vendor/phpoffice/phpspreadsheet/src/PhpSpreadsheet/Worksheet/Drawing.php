@@ -81,6 +81,9 @@ class Drawing extends BaseDrawing
     public function setPath($pValue, $pVerifyFile = true)
     {
         if ($pVerifyFile) {
+            if (preg_match('~^phar://~i', $pValue) === 1) {
+                throw new PhpSpreadsheetException("File $pValue not found!");
+            }
             if (file_exists($pValue)) {
                 $this->path = $pValue;
 

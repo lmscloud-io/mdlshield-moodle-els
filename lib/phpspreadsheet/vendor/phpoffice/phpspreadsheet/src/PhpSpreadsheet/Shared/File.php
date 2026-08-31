@@ -3,6 +3,7 @@
 namespace PhpOffice\PhpSpreadsheet\Shared;
 
 use InvalidArgumentException;
+use PhpOffice\PhpSpreadsheet\Exception;
 use ZipArchive;
 
 class File
@@ -131,12 +132,34 @@ class File
     }
 
     /**
+     * Blocks phar:// and similar RCE-bearing wrappers.
+     * Note that many protocols, including http and zip, will already
+     * return false for is_file.
+     * A whitelist of protocols may be added if needed in future.
+     * data: is intentionally allowed (see #4823); callers needing strict
+     * on-disk-only semantics must validate $filename themselves.
+     */
+    public static function prohibitWrappers(string $filename): void
+    {
+        if (
+            preg_match('~^phar://~i', $filename) === 1
+            || (preg_match('/^([\w.\s\x00-\x1f]+):/', $filename) === 1 && preg_match('/^([\w.]+):/', $filename) !== 1)
+            || preg_match('~^[\w.]+://.*phar:~is', $filename) === 1
+        ) {
+            throw new Exception(
+                "Disallowed stream wrapper used for {$filename}"
+            );
+        }
+    }
+
+    /**
      * Assert that given path is an existing file and is readable, otherwise throw exception.
      *
      * @param string $filename
      */
     public static function assertFile($filename): void
     {
+        self::prohibitWrappers($filename);
         if (!is_file($filename)) {
             throw new InvalidArgumentException('File "' . $filename . '" does not exist.');
         }
