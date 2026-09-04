@@ -73,3 +73,8 @@ located in vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/File.php
  * Remove the next files in vendor/markbaker/ related to external testing that we don't need matrix/:
   - infection.json.dist (PHP mutation testing framework configuration file)
   - phpstan.neon (PHP static analyzer configuration file)
+
+ * A security fix has been hand-applied on top of the vendored version (see
+   MDL-89594), rejecting stream-wrapper paths (e.g. phar://) in:
+   - PhpSpreadsheet/Shared/File.php (assertFile())
+   - PhpSpreadsheet/Worksheet/Drawing.php (setPath())
