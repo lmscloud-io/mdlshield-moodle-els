@@ -78,6 +78,7 @@ class editor_test extends advanced_testcase {
      */
     public function test_set_content() {
         $this->resetAfterTest();
+        $this->setAdminUser();
 
         autoloader::register();
 
