@@ -4,6 +4,11 @@ information provided here is intended especially for developers.
 === 4.1.22 ===
 * message: When responding to pcntl signals, call existing signal handlers.
 
+* The MOODLEID1_ remembered username cookie is now encrypted with `\core\encryption` instead of rc4encrypt() (as in
+  MDL-81940), because complete_user_login() trusts it to skip the new login notification (MDL-87817). Existing cookies
+  are no longer read. Code that reads or writes this cookie must use set_moodle_cookie() and get_moodle_cookie(), not
+  rc4encrypt() or rc4decrypt().
+
 * The `\core\dataformat::get_format_instance` method is now public, and can be used to retrieve a writer instance for
   a given dataformat
 
