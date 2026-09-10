@@ -142,6 +142,9 @@ function set_moodle_cookie($username) {
 /**
  * Gets a moodle cookie with an encrypted username
  *
+ * The cookie must stay authenticated (\core\encryption, backported from MDL-81940): complete_user_login()
+ * trusts it to skip new login notifications for the same user (MDL-87817), and the old RC4 cookie was forgeable.
+ *
  * @return string username
  */
 function get_moodle_cookie() {
