@@ -160,6 +160,80 @@ final class send_login_notifications_test extends \advanced_testcase {
     }
 
     /**
+     * Data provider for {@see test_login_notification_username_cookie}.
+     *
+     * @return array
+     */
+    public static function login_notification_username_cookie_provider(): array {
+        return [
+            'No cookie' => ['none', 1],
+            'Encrypted cookie for the same user' => ['same', 0],
+            'Encrypted cookie for another user' => ['other', 1],
+            'Unauthenticated legacy cookie for the same user' => ['legacy', 1],
+            'Garbage cookie' => ['garbage', 1],
+        ];
+    }
+
+    /**
+     * Test new login notification is only skipped when the remembered username cookie is valid for the same user.
+     *
+     * @dataProvider login_notification_username_cookie_provider
+     * @param string $cookie Type of MOODLEID1_ cookie sent by the browser
+     * @param int $expectedcount Expected number of notifications
+     */
+    public function test_login_notification_username_cookie(string $cookie, int $expectedcount) {
+        global $CFG;
+
+        $this->resetAfterTest();
+        $CFG->rememberusername = 1;
+        $CFG->sessioncookie = $CFG->sessioncookie ?? '';
+
+        $loginuser = self::getDataGenerator()->create_user();
+        $otheruser = self::getDataGenerator()->create_user();
+        $this->setUser(0);
+
+        $cookiename = 'MOODLEID1_' . $CFG->sessioncookie;
+        switch ($cookie) {
+            case 'same':
+                $_COOKIE[$cookiename] = \core\encryption::encrypt($loginuser->username);
+                break;
+            case 'other':
+                $_COOKIE[$cookiename] = \core\encryption::encrypt($otheruser->username);
+                break;
+            case 'legacy':
+                $_COOKIE[$cookiename] = rc4encrypt($loginuser->username);
+                break;
+            case 'garbage':
+                $_COOKIE[$cookiename] = 'foobar';
+                break;
+            default:
+                unset($_COOKIE[$cookiename]);
+        }
+
+        // Mock data for test.
+        $loginuser->lastip = '1.2.3.4.6'; // Different ip that current.
+        try {
+            @complete_user_login($loginuser);
+        } finally {
+            unset($_COOKIE[$cookiename]);
+        }
+
+        // Redirect messages to sink and stop buffer output from CLI task.
+        $sink = $this->redirectMessages();
+        ob_start();
+        $this->runAdhocTasks('\core\task\send_login_notifications');
+        ob_end_clean();
+        $messages = $sink->get_messages();
+        $sink->close();
+
+        $this->assertCount($expectedcount, $messages);
+        if ($expectedcount) {
+            $this->assertEquals($loginuser->id, $messages[0]->useridto);
+            $this->assertEquals('newlogin', $messages[0]->eventtype);
+        }
+    }
+
+    /**
      * Test new login notification where the user auth method provides a custom change password URL
      */
     public function test_login_notification_custom_change_password_url(): void {
