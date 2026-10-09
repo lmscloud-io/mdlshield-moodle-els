@@ -45,7 +45,7 @@ $systemcontext = context_system::instance();
 // Process template deletion.
 if ($deletetempl) {
     require_sesskey();
-    $template = $DB->get_record('feedback_template', array('id' => $deletetempl), '*', MUST_EXIST);
+    $template = \mod_feedback\manager::get_template_record_if_accessible($deletetempl, $course->id);
 
     if ($template->ispublic) {
         require_capability('mod/feedback:createpublictemplate', $systemcontext);
