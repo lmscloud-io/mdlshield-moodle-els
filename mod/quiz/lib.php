@@ -2372,6 +2372,9 @@ function mod_quiz_output_fragment_quiz_question_bank($args) {
     $params = [];
     parse_str($querystring, $params);
 
+    // The cmid must be a quiz.
+    get_coursemodule_from_id('quiz', clean_param($params['cmid'] ?? 0, PARAM_INT), 0, false, MUST_EXIST);
+
     // Build the required resources. The $params are all cleaned as
     // part of this process.
     list($thispageurl, $contexts, $cmid, $cm, $quiz, $pagevars) =
@@ -2380,6 +2383,26 @@ function mod_quiz_output_fragment_quiz_question_bank($args) {
     // Get the course object and related bits.
     $course = $DB->get_record('course', array('id' => $quiz->course), '*', MUST_EXIST);
     require_capability('mod/quiz:manage', $contexts->lowest());
+
+    // The request can name a category in any context. Restrict it to the contexts this
+    // quiz exposes in the question bank, so it cannot be used to read the question banks
+    // of other courses. When no category is named, the default category is used.
+    if (!empty($params['cat']) || !empty($params['category'])) {
+        $allowedcontextids = array_map(
+            static fn(\context $context): int => $context->id,
+            $contexts->having_one_edit_tab_cap('editq')
+        );
+        $categoryid = (int) explode(',', $pagevars['cat'])[0];
+        $categorycontextid = (int) $DB->get_field('question_categories', 'contextid', ['id' => $categoryid], MUST_EXIST);
+        if (!in_array($categorycontextid, $allowedcontextids, true)) {
+            throw new \required_capability_exception(
+                \context::instance_by_id($categorycontextid),
+                'moodle/question:viewall',
+                'nopermissions',
+                ''
+            );
+        }
+    }
 
     // Create quiz question bank view.
     $questionbank = new custom_view($contexts, $thispageurl, $course, $cm, $quiz);
