@@ -7,6 +7,7 @@ use DOMAttr;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
+use DOMText;
 use PhpOffice\PhpSpreadsheet\Calculation\Calculation;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
@@ -179,7 +180,11 @@ class Ods extends BaseReader
                         $xml->read();
                         if ($xml->name == 'table:table-row' && $xml->nodeType == XMLReader::ELEMENT) {
                             $rowspan = $xml->getAttribute('table:number-rows-repeated');
-                            $rowspan = empty($rowspan) ? 1 : $rowspan;
+                            $rowspan = empty($rowspan) ? 1 : (int) $rowspan;
+                            self::checkRowsRepeated(
+                                $tmpInfo['totalRows'],
+                                $rowspan
+                            );
                             $tmpInfo['totalRows'] += $rowspan;
                             $tmpInfo['totalColumns'] = max($tmpInfo['totalColumns'], $currCells);
                             $currCells = 0;
@@ -188,13 +193,24 @@ class Ods extends BaseReader
                             do {
                                 $doread = true;
                                 if ($xml->name == 'table:table-cell' && $xml->nodeType == XMLReader::ELEMENT) {
+                                    $mergeSize = $xml->getAttribute('table:number-columns-repeated');
+                                    $mergeSize = empty($mergeSize) ? 1 : (int) $mergeSize;
+                                    self::checkColumnsRepeatedInt(
+                                        $currCells,
+                                        $mergeSize
+                                    );
+                                    $currCells += (int) $mergeSize;
                                     if (!$xml->isEmptyElement) {
-                                        ++$currCells;
                                         $xml->next();
                                         $doread = false;
                                     }
                                 } elseif ($xml->name == 'table:covered-table-cell' && $xml->nodeType == XMLReader::ELEMENT) {
                                     $mergeSize = $xml->getAttribute('table:number-columns-repeated');
+                                    $mergeSize = empty($mergeSize) ? 1 : (int) $mergeSize;
+                                    self::checkColumnsRepeatedInt(
+                                        $currCells,
+                                        $mergeSize
+                                    );
                                     $currCells += (int) $mergeSize;
                                 }
                                 if ($doread) {
@@ -361,10 +377,14 @@ class Ods extends BaseReader
                             } else {
                                 $rowRepeats = 1;
                             }
+                            self::checkRowsRepeated($rowID, $rowRepeats);
 
                             $columnID = 'A';
-                            /** @var DOMElement $cellData */
+                            /** @var DOMElement|DOMText $cellData */
                             foreach ($childNode->childNodes as $cellData) {
+                                if ($cellData instanceof DOMText) {
+                                    continue; // should just be whitespace
+                                }
                                 if ($this->getReadFilter() !== null) {
                                     if (!$this->getReadFilter()->readCell($columnID, $rowID, $worksheetName)) {
                                         ++$columnID;
@@ -539,6 +559,10 @@ class Ods extends BaseReader
                                 } else {
                                     $colRepeats = 1;
                                 }
+                                self::checkColumnsRepeated(
+                                    $columnID,
+                                    $colRepeats
+                                );
 
                                 if ($type !== null) {
                                     for ($i = 0; $i < $colRepeats; ++$i) {
@@ -780,5 +804,33 @@ class Ods extends BaseReader
         $excelFormula = implode('"', $temp);
 
         return $excelFormula;
+    }
+
+    // Spreadsheet limits (AddressRange::MAX_ROW / MAX_COLUMN_INT in newer PhpSpreadsheet).
+    private const MAX_ROW = 1048576;
+    private const MAX_COLUMN_INT = 16384;
+
+    private static function checkRowsRepeated(int $rowID, int $rowRepeats): void
+    {
+        if ($rowRepeats < 1 || $rowID + $rowRepeats - 1 > self::MAX_ROW) {
+            throw new Exception("Invalid number-rows-repeated $rowRepeats following row $rowID");
+        }
+    }
+
+    private static function checkColumnsRepeated(string $colID, int $colRepeats): void
+    {
+        $colIndex = Coordinate::columnIndexFromString($colID);
+        if ($colRepeats < 1 || $colIndex + $colRepeats - 1 > self::MAX_COLUMN_INT) {
+            throw new Exception("Invalid number-columns-repeated $colRepeats following column $colID");
+        }
+    }
+
+    private static function checkColumnsRepeatedInt(int $colIndex, int $colRepeats): void
+    {
+        // We don't have column string at this point,
+        //    and colIndex is actually 1 less than it should be.
+        if ($colRepeats < 1 || $colIndex + $colRepeats > self::MAX_COLUMN_INT) {
+            throw new Exception("Invalid number-columns-repeated $colRepeats following column index $colIndex");
+        }
     }
 }
