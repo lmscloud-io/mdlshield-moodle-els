@@ -78,3 +78,7 @@ located in vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/File.php
    MDL-89594), rejecting stream-wrapper paths (e.g. phar://) in:
    - PhpSpreadsheet/Shared/File.php (assertFile())
    - PhpSpreadsheet/Worksheet/Drawing.php (setPath())
+
+Further upstream fixes from PhpSpreadsheet 1.30.7 have also been hand-applied (see MDL-89594), without upgrading
+the whole library:
+- PhpSpreadsheet/Reader/Ods.php (number-rows-repeated / number-columns-repeated validation)
