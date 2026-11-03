@@ -45,5 +45,12 @@ function xmldb_enrol_database_upgrade($oldversion) {
     // Automatically generated Moodle v3.11.0 release upgrade line.
     // Put any upgrade step following this.
 
+    if ($oldversion < 2021051700.01) {
+        // Remove the dbsybasequoting setting since all queries now use parameterized statements.
+        unset_config('dbsybasequoting', 'enrol_database');
+
+        upgrade_plugin_savepoint(true, 2021051700.01, 'enrol', 'database');
+    }
+
     return true;
 }
