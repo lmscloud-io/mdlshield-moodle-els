@@ -18,6 +18,11 @@ namespace gradereport_singleview\external;
 
 use grade_item;
 
+defined('MOODLE_INTERNAL') || die();
+
+global $CFG;
+require_once($CFG->dirroot . '/webservice/tests/helpers.php');
+
 /**
  * Unit tests for gradereport_singleview external functions.
  *
@@ -27,7 +32,7 @@ use grade_item;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers \gradereport_singleview\external\singleview
  */
-final class singleview_test extends \core_external\tests\externallib_testcase {
+final class singleview_test extends \externallib_advanced_testcase {
     /**
      * Call the protected get_grade_items_for_search_widget method.
      *
