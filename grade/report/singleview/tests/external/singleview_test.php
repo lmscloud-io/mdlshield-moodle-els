@@ -37,7 +37,7 @@ final class singleview_test extends \core_external\tests\externallib_testcase {
     private static function call_get_grade_items(int $courseid): array {
         $method = new \ReflectionMethod(singleview::class, 'get_grade_items_for_search_widget');
         $result = $method->invoke(null, $courseid);
-        return \core_external\external_api::clean_returnvalue(
+        return \external_api::clean_returnvalue(
             singleview::get_grade_items_for_search_widget_returns(),
             $result
         );
