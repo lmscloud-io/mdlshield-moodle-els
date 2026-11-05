@@ -84,7 +84,7 @@ class singleview extends core_course_external {
         $gtree = new grade_tree($params['courseid'], false, true, null, !$CFG->enableoutcomes);
         $gradeableitems = $gtree->get_items();
 
-        $gradeitems = array_map(function ($gradeitem) {
+        $gradeitems = array_map(function ($gradeitem) use ($params) {
             $item = new \stdClass();
             $item->id = $gradeitem->id;
             $url = new moodle_url('/grade/report/singleview/index.php', [
