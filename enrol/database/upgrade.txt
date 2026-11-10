@@ -1,10 +1,12 @@
 This files describes API changes in the enrol_database code.
 
 === 4.3.12+ ===
-* The protected enrol_database_plugin::db_get_sql() method now takes the external database ADOConnection
-  as its first parameter and returns an array of [$sql, $params] instead of just the SQL string. External
-  enrolment database queries are parameterised, so condition values are bound by the driver instead of
-  being escaped and concatenated into the statement (MDL-90353).
+* The protected enrol_database_plugin::db_get_sql() method has been deprecated in favour of the new
+  protected enrol_database_plugin::db_get_query() method. It takes the external database ADOConnection
+  as its first parameter and returns an array of [$sql, $params], so condition values are bound by the
+  driver instead of being escaped and concatenated into the statement. The placeholders are generated
+  with the connection's Param() method, so each ADOdb driver (including Oracle oci8) gets the syntax it
+  binds natively. The plugin itself no longer calls db_get_sql() (MDL-90353).
 * The enrol_database_plugin::db_addslashes() method has been deprecated, because external database
   queries now use parameterised statements instead (MDL-90353).
 * The dbsybasequoting admin setting has been removed, since it was only ever used by the now-deprecated
