@@ -93,12 +93,8 @@ final class report_test extends \advanced_testcase {
         $student = $generator->create_and_enrol($course, 'student');
 
         $payload = '<img src=x onerror=alert(1)>';
-        $generator->get_plugin_generator('mod_scorm')->create_attempt([
-            'scormid' => $scorm->id,
-            'userid' => $student->id,
-            'element' => 'cmi.objectives.0.id',
-            'value' => $payload,
-        ]);
+        [$sco] = array_values(scorm_get_scoes($scorm->id));
+        scorm_insert_track($student->id, $scorm->id, $sco->id, 1, 'cmi.objectives.0.id', $payload);
 
         $PAGE->set_url('/mod/scorm/report.php', ['id' => $cm->id]);
         $PAGE->set_cm($cm, $course);
