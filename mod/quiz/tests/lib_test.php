@@ -1209,7 +1209,7 @@ class lib_test extends \advanced_testcase {
             'querystring' => http_build_query([
                 'cmid' => $cmid,
                 'cat' => $category->id . ',' . $category->contextid,
-            ]),
+            ], '', '&'),
         ];
     }
 
