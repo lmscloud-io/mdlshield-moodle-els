@@ -837,6 +837,7 @@ class sync_test extends \advanced_testcase {
 
         $plugin = enrol_get_plugin('database');
         $method = new \ReflectionMethod($plugin, 'db_get_query');
+        $method->setAccessible(true);
 
         $payload = "courseid1\\' OR 1=1 -- ";
         $conditions = ['courseid' => $payload, 'userid' => 'userid1'];
