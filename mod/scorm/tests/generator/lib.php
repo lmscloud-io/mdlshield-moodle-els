@@ -107,7 +107,7 @@ class mod_scorm_generator extends testing_module_generator {
      * @param stdClass|array $record
      * @return int the attempt ID
      */
-    public function create_attempt(stdClass|array $record): int {
+    public function create_attempt($record): int {
         global $USER;
         if (is_array($record)) {
             $record = (object) $record;
