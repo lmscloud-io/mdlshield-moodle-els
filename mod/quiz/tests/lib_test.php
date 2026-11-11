@@ -1196,4 +1196,126 @@ class lib_test extends \advanced_testcase {
         );
         $generator->create_instance($params);
     }
+
+    /**
+     * Build the args array for the quiz_question_bank fragment callback.
+     *
+     * @param int $cmid course module id.
+     * @param \stdClass $category question category to show.
+     * @return array
+     */
+    private function quiz_question_bank_fragment_args(int $cmid, \stdClass $category): array {
+        return [
+            'querystring' => http_build_query([
+                'cmid' => $cmid,
+                'cat' => $category->id . ',' . $category->contextid,
+            ]),
+        ];
+    }
+
+    /**
+     * Loading the question bank fragment requires question bank access in the quiz.
+     *
+     * @covers ::mod_quiz_output_fragment_quiz_question_bank
+     */
+    public function test_quiz_question_bank_fragment_requires_capability(): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $questiongenerator = $generator->get_plugin_generator('core_question');
+
+        $course = $generator->create_course();
+        $quiz = $generator->create_module('quiz', ['course' => $course->id]);
+        $student = $generator->create_and_enrol($course, 'student');
+        $cat = $questiongenerator->create_question_category(['contextid' => \context_course::instance($course->id)->id]);
+
+        $this->setUser($student);
+        $this->expectException(\moodle_exception::class);
+        mod_quiz_output_fragment_quiz_question_bank($this->quiz_question_bank_fragment_args($quiz->cmid, $cat));
+    }
+
+    /**
+     * The quiz_question_bank fragment only serves categories the user may use in the quiz, so a
+     * teacher's own-course access does not extend to another course's categories.
+     *
+     * @covers ::mod_quiz_output_fragment_quiz_question_bank
+     */
+    public function test_quiz_question_bank_fragment_scoped_to_usable_categories(): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $questiongenerator = $generator->get_plugin_generator('core_question');
+
+        $c1 = $generator->create_course();
+        $c2 = $generator->create_course();
+        $quiz = $generator->create_module('quiz', ['course' => $c1->id]);
+        $teacher = $generator->create_and_enrol($c1, 'editingteacher');
+        $othercat = $questiongenerator->create_question_category(['contextid' => \context_course::instance($c2->id)->id]);
+        $questiongenerator->create_question('shortanswer', null,
+                ['category' => $othercat->id, 'name' => 'Other course question']);
+
+        $this->setUser($teacher);
+        $this->expectException(\required_capability_exception::class);
+        mod_quiz_output_fragment_quiz_question_bank($this->quiz_question_bank_fragment_args($quiz->cmid, $othercat));
+    }
+
+    /**
+     * A teacher loads questions from a category in their own course.
+     *
+     * @covers ::mod_quiz_output_fragment_quiz_question_bank
+     */
+    public function test_quiz_question_bank_fragment_allows_own_category(): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $questiongenerator = $generator->get_plugin_generator('core_question');
+
+        $course = $generator->create_course();
+        $quiz = $generator->create_module('quiz', ['course' => $course->id]);
+        $teacher = $generator->create_and_enrol($course, 'editingteacher');
+        $cat = $questiongenerator->create_question_category(['contextid' => \context_course::instance($course->id)->id]);
+        $questiongenerator->create_question('shortanswer', null,
+                ['category' => $cat->id, 'name' => 'Own course question']);
+
+        $this->setUser($teacher);
+        $html = mod_quiz_output_fragment_quiz_question_bank($this->quiz_question_bank_fragment_args($quiz->cmid, $cat));
+        $this->assertStringContainsString('Own course question', $html);
+    }
+
+    /**
+     * The quiz_question_bank fragment rejects a cmid that is not a quiz.
+     *
+     * @covers ::mod_quiz_output_fragment_quiz_question_bank
+     */
+    public function test_quiz_question_bank_fragment_rejects_non_quiz_cmid(): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $questiongenerator = $generator->get_plugin_generator('core_question');
+
+        $course = $generator->create_course();
+        $assign = $generator->create_module('assign', ['course' => $course->id]);
+        $teacher = $generator->create_and_enrol($course, 'editingteacher');
+        $cat = $questiongenerator->create_question_category(['contextid' => \context_course::instance($course->id)->id]);
+
+        $this->setUser($teacher);
+        $this->expectException(\dml_missing_record_exception::class);
+        mod_quiz_output_fragment_quiz_question_bank($this->quiz_question_bank_fragment_args($assign->cmid, $cat));
+    }
+
+    /**
+     * A sort parameter naming a class that is not a question bank column is rejected.
+     *
+     * @covers \core_question\local\bank\view::get_column_type
+     */
+    public function test_question_bank_view_rejects_non_column_sort(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+
+        $course = $generator->create_course();
+        $quiz = $generator->create_module('quiz', ['course' => $course->id]);
+        $cm = get_coursemodule_from_instance('quiz', $quiz->id);
+        $contexts = new \core_question\local\bank\question_edit_contexts(\context_module::instance($quiz->cmid));
+
+        $_GET['qbs1'] = \stdClass::class;
+        $this->expectException(\coding_exception::class);
+        new \core_question\local\bank\view($contexts, new \moodle_url('/'), $course, $cm);
+    }
 }
