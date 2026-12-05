@@ -299,6 +299,11 @@ class core_admin_renderer extends plugin_renderer_base {
 
         $output .= $this->header();
         $output .= $this->maturity_info($maturity);
+        // MDL Shield ELS: show the release this site is on (admin/tool/mdlshield_els).
+        if (file_exists($CFG->dirroot . '/admin/tool/mdlshield_els/classes/banner.php')
+                && class_exists(\tool_mdlshield_els\banner::class)) {
+            $output .= \tool_mdlshield_els\banner::render();
+        }
         $output .= $this->legacy_log_store_writing_error();
         $output .= empty($CFG->disableupdatenotifications) ? $this->available_updates($availableupdates, $availableupdatesfetch) : '';
         $output .= $this->insecure_dataroot_warning($insecuredataroot);
