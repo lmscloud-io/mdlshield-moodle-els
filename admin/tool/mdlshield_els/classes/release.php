@@ -1,0 +1,124 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * The release this branch is at.
+ *
+ * In a published MDL Shield ELS branch the release process writes this file;
+ * here it holds the values for an unreleased build.
+ *
+ * @package    tool_mdlshield_els
+ * @copyright  2026 MDL Shield <support@mdlshield.com>
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+namespace tool_mdlshield_els;
+
+/**
+ * The release this branch is at.
+ */
+final class release {
+    /** @var string Release tag, empty for an unreleased build. */
+    public const TAG = 'v4.4.12-els-2026120500';
+    /** @var string Release date, YYYY-MM-DD. */
+    public const DATE = '2026-12-05';
+    /** @var string Moodle branch. */
+    public const BRANCH = 'MOODLE_404_STABLE';
+    /** @var string Moodle release the branch is based on. */
+    public const BASE = '4.4.12';
+    /** @var int Security fixes backported. */
+    public const BACKPORTED = 53;
+    /** @var int Advisories that do not affect this version. */
+    public const NOT_AFFECTED = 3;
+    /** @var int Advisories not backported. */
+    public const NOT_BACKPORTED = 1;
+
+    /** @var array[] Security fixes backported: each with keys msa, mdl, severity, title. */
+    public const SECURITY_FIXES = [
+        ['msa' => 'MSA-25-0055', 'mdl' => 'MDL-72744', 'severity' => 'serious', 'title' => 'Formula injection risk when exporting data to CSV / Excel'],
+        ['msa' => 'MSA-26-0001', 'mdl' => 'MDL-87612', 'severity' => 'serious', 'title' => 'Remote code execution risk via file restore'],
+        ['msa' => 'MSA-26-0002', 'mdl' => 'MDL-87843', 'severity' => 'serious', 'title' => 'Remote code execution risk in TeX filter admin setting'],
+        ['msa' => 'MSA-26-0003', 'mdl' => 'MDL-86785', 'severity' => 'serious', 'title' => 'Denial of service risk in TeX formula editor'],
+        ['msa' => 'MSA-26-0005', 'mdl' => 'MDL-88138', 'severity' => 'serious', 'title' => 'SQL injection risk in external database authentication plugin'],
+        ['msa' => 'MSA-26-0006', 'mdl' => 'MDL-88423', 'severity' => 'serious', 'title' => 'RCE risk via Moodle\'s Google Drive repository plugin'],
+        ['msa' => 'MSA-26-0007', 'mdl' => 'MDL-87760', 'severity' => 'minor', 'title' => 'Message panel breaks with messages from deleted users (messaging DoS risk)'],
+        ['msa' => 'MSA-26-0011', 'mdl' => 'MDL-84495', 'severity' => 'minor', 'title' => 'CSRF and missing capability check in admin/mnet/peers.php'],
+        ['msa' => 'MSA-26-0012', 'mdl' => 'MDL-88595', 'severity' => 'serious', 'title' => 'Arbitrary file read risk in Database activity module'],
+        ['msa' => 'MSA-26-0013', 'mdl' => 'MDL-88767', 'severity' => 'serious', 'title' => 'Email-based MFA bypass'],
+        ['msa' => 'MSA-26-0014', 'mdl' => 'MDL-88736', 'severity' => 'serious', 'title' => 'Arbitrary file read risk in backup restore'],
+        ['msa' => 'MSA-26-0015', 'mdl' => 'MDL-88735', 'severity' => 'serious', 'title' => 'RCE risk via admin presets import'],
+        ['msa' => 'MSA-26-0016', 'mdl' => 'MDL-88667', 'severity' => 'minor', 'title' => 'Missing group access checks in grade web services'],
+        ['msa' => 'MSA-26-0017', 'mdl' => 'MDL-88619', 'severity' => 'serious', 'title' => 'IDOR allows arbitrary comment deletion'],
+        ['msa' => 'MSA-26-0018', 'mdl' => 'MDL-88609', 'severity' => 'minor', 'title' => 'CSRF risk in user homepage preference setting'],
+        ['msa' => 'MSA-26-0019', 'mdl' => 'MDL-88545', 'severity' => 'minor', 'title' => 'CSRF risk in user profile page reset'],
+        ['msa' => 'MSA-26-0020', 'mdl' => 'MDL-88543', 'severity' => 'minor', 'title' => 'Reflected XSS via Feedback import error message'],
+        ['msa' => 'MSA-26-0021', 'mdl' => 'MDL-88542', 'severity' => 'serious', 'title' => 'CSRF and XSS in grade item idnumber editing'],
+        ['msa' => 'MSA-26-0022', 'mdl' => 'MDL-88541', 'severity' => 'minor', 'title' => 'CSRF risk in group messaging state toggle'],
+        ['msa' => 'MSA-26-0023', 'mdl' => 'MDL-88540', 'severity' => 'minor', 'title' => 'CSRF risk when adding quiz section headings'],
+        ['msa' => 'MSA-26-0026', 'mdl' => 'MDL-88529', 'severity' => 'serious', 'title' => 'Missing capability check in Assignment marker allocation'],
+        ['msa' => 'MSA-26-0027', 'mdl' => 'MDL-87911', 'severity' => 'minor', 'title' => 'Blind SSRF risk in MNet peers function'],
+        ['msa' => 'MSA-26-0028', 'mdl' => 'MDL-87898', 'severity' => 'serious', 'title' => 'DoS risk via user profile description'],
+        ['msa' => 'MSA-26-0029', 'mdl' => 'MDL-84535', 'severity' => 'minor', 'title' => 'Missing capability checks in report builder fragment callbacks'],
+        ['msa' => 'MSA-26-0030', 'mdl' => 'MDL-88779', 'severity' => 'serious', 'title' => 'SSRF risk in URL downloader (bypass some blocked hosts)'],
+        ['msa' => 'MSA-26-0031', 'mdl' => 'MDL-89383', 'severity' => 'serious', 'title' => 'SQL injection risk in question bank web service'],
+        ['msa' => 'MSA-26-0032', 'mdl' => 'MDL-89381', 'severity' => 'serious', 'title' => 'User profile information disclosure via grade web service'],
+        ['msa' => 'MSA-26-0033', 'mdl' => 'MDL-89078', 'severity' => 'minor', 'title' => 'Arbitrary class instantiation via audience classname in core_reportbuilder'],
+        ['msa' => 'MSA-26-0034', 'mdl' => 'MDL-88981', 'severity' => 'minor', 'title' => 'XSS risk in forum post templates'],
+        ['msa' => 'MSA-26-0035', 'mdl' => 'MDL-88593', 'severity' => 'minor', 'title' => 'Manual enrolment does not correctly observe disabled state of plugin'],
+        ['msa' => 'MSA-26-0039', 'mdl' => 'MDL-88335', 'severity' => 'minor', 'title' => 'Minor XSS risk via password reset link'],
+        ['msa' => 'MSA-26-0040', 'mdl' => 'MDL-87518', 'severity' => 'minor', 'title' => 'User list filters do not respect user profile field visibility'],
+        ['msa' => 'MSA-26-0041', 'mdl' => 'MDL-84545', 'severity' => 'serious', 'title' => 'CSRF risk in XML grade imports'],
+        ['msa' => 'MSA-26-0042', 'mdl' => 'MDL-89484', 'severity' => 'serious', 'title' => 'Blind SQL injection risk in profile availability condition check'],
+        ['msa' => 'MSA-26-0043', 'mdl' => 'MDL-87817', 'severity' => 'minor', 'title' => 'Possible to bypass the login notification mechanism'],
+        ['msa' => 'MSA-26-0044', 'mdl' => 'MDL-89547', 'severity' => 'serious', 'title' => 'Missing access checks on H5P content files'],
+        ['msa' => 'MSA-26-0046', 'mdl' => 'MDL-90354', 'severity' => 'minor', 'title' => 'Missing group and enrolment checks in grade feedback web service'],
+        ['msa' => 'MSA-26-0047', 'mdl' => 'MDL-88734', 'severity' => 'serious', 'title' => 'Arbitrary file read risk in Blackboard question import'],
+        ['msa' => 'MSA-26-0048', 'mdl' => 'MDL-89455', 'severity' => 'minor', 'title' => 'Missing capability check in grade items web service'],
+        ['msa' => 'MSA-26-0049', 'mdl' => 'MDL-90353', 'severity' => 'serious', 'title' => 'SQL injection risk in external database enrolment plugin'],
+        ['msa' => 'MSA-26-0050', 'mdl' => 'MDL-90039', 'severity' => 'serious', 'title' => 'IDOR in activity editing allows modification of activities in other courses'],
+        ['msa' => 'MSA-26-0051', 'mdl' => 'MDL-90063', 'severity' => 'serious', 'title' => 'Stored XSS risk in SCORM objectives report'],
+        ['msa' => 'MSA-26-0052', 'mdl' => 'MDL-90040', 'severity' => 'serious', 'title' => 'Missing access checks in quiz question bank fragment callback'],
+        ['msa' => 'MSA-26-0053', 'mdl' => 'MDL-89483', 'severity' => 'serious', 'title' => 'IDOR in Feedback activity templates'],
+        ['msa' => 'MSA-26-0054', 'mdl' => 'MDL-89482', 'severity' => 'serious', 'title' => 'IDOR in badge alignments'],
+        ['msa' => 'MSA-26-0055', 'mdl' => 'MDL-89481', 'severity' => 'minor', 'title' => 'IDOR allows viewing of glossary entries from other courses'],
+        ['msa' => 'MSA-26-0056', 'mdl' => 'MDL-89478', 'severity' => 'serious', 'title' => 'IDOR in forum discussion lock and subscription web services'],
+        ['msa' => 'MSA-26-0057', 'mdl' => 'MDL-89477', 'severity' => 'serious', 'title' => 'IDOR allows viewing of wiki page versions from other courses'],
+        ['msa' => 'MSA-26-0058', 'mdl' => 'MDL-89476', 'severity' => 'serious', 'title' => 'IDOR in Lesson page editing allows moving pages from other courses'],
+        ['msa' => 'MSA-26-0059', 'mdl' => 'MDL-89475', 'severity' => 'serious', 'title' => 'IDOR in quiz editing allows modification of other quizzes\' sections'],
+        ['msa' => 'MSA-26-0060', 'mdl' => 'MDL-89456', 'severity' => 'minor', 'title' => 'Missing capability check in single view grade report web service'],
+        ['msa' => 'MSA-26-0061', 'mdl' => 'MDL-89453', 'severity' => 'serious', 'title' => 'IDOR in quiz overrides web service'],
+        ['msa' => 'MSA-26-0062', 'mdl' => 'MDL-89452', 'severity' => 'serious', 'title' => 'IDOR in quiz random question filter web service'],
+        ['msa' => 'Not yet announced', 'mdl' => 'MDL-89594', 'severity' => '', 'title' => 'libraries: Minor fix for PhpSpreadsheet'],
+        ['msa' => 'Not yet announced', 'mdl' => 'MDL-89609', 'severity' => '', 'title' => 'lib: Fix arbitrary code execution in JMESPath compiled runtime'],
+        ['msa' => 'Not yet announced', 'mdl' => 'MDL-90221', 'severity' => '', 'title' => 'tiny_media: Improve image/media label handling'],
+    ];
+    /** @var array[] Other (bug and performance) fixes backported: each with keys mdl, type (bug or performance), title. */
+    public const OTHER_FIXES = [
+        ['mdl' => 'MDL-84011', 'type' => 'bug', 'title' => 'Wikimedia repository: use JSON instead of PHP serialization from the Wikimedia API'],
+        ['mdl' => 'MDL-85729', 'type' => 'performance', 'title' => 'Grades page can load thousands of group images: load them only when shown'],
+        ['mdl' => 'MDL-86397', 'type' => 'performance', 'title' => 'Calendar fetches group data for all of a user\'s courses'],
+    ];
+    /** @var array[] Advisories that do not affect this version: each with keys msa, mdl, severity, title, reason. */
+    public const NOT_AFFECTED_ADVISORIES = [
+        ['msa' => 'MSA-26-0024', 'mdl' => 'MDL-88533', 'severity' => 'minor', 'title' => 'Missing capability checks in AI placement web services', 'reason' => 'The AI subsystem came in Moodle 4.5; Moodle 4.4 does not have it.'],
+        ['msa' => 'MSA-26-0025', 'mdl' => 'MDL-88531', 'severity' => 'serious', 'title' => 'CSRF risk in quiz attempt regrading', 'reason' => 'The affected regrade dialog came in a later version; Moodle 4.4\'s quiz regrade actions already check the session key.'],
+        ['msa' => 'MSA-26-0036', 'mdl' => 'MDL-88587', 'severity' => 'minor', 'title' => 'Incorrect capability check in AI editor placement "generate image" service', 'reason' => 'The AI subsystem came in Moodle 4.5; Moodle 4.4 does not have it.'],
+    ];
+    /** @var array[] Advisories not backported: each with keys msa, mdl, title, reason. */
+    public const NOT_BACKPORTED_ADVISORIES = [
+        ['msa' => 'MSA-26-0010', 'mdl' => 'MDL-87598', 'title' => 'Upgrade AWS SDK for PHP including security fix (upstream)', 'reason' => 'The fix needs a newer version of the AWS SDK than Moodle 4.4 includes, and Moodle 4.4 itself does not use the affected part. If a plugin on your site uses S3 client-side encryption through Moodle\'s AWS SDK, update that plugin.'],
+    ];
+}
