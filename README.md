@@ -13,6 +13,7 @@ This `main` branch holds this documentation and the release notes. It is not Moo
 |---|---|---|---|---|
 | 5.0.12 | `MOODLE_500_STABLE` | `v5.0.12-els-2026120500` | 2026-12-05 | [v5.0.12-els-2026120500](releases/MOODLE_500_STABLE/v5.0.12-els-2026120500.md) |
 | 4.4.12 | `MOODLE_404_STABLE` | `v4.4.12-els-2026120500` | 2026-12-05 | [v4.4.12-els-2026120500](releases/MOODLE_404_STABLE/v4.4.12-els-2026120500.md) |
+| 4.3.12 | `MOODLE_403_STABLE` | `v4.3.12-els-2026120500` | 2026-12-05 | [v4.3.12-els-2026120500](releases/MOODLE_403_STABLE/v4.3.12-els-2026120500.md) |
 
 Every earlier release's notes are under [releases/](releases/).
 
