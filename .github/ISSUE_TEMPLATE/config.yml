@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/lmscloud-io/mdlshield-moodle-els/security/advisories/new
+    about: Problems with a fix, or a vulnerability. Never in a public issue.
+  - name: A bug in Moodle itself
+    url: https://tracker.moodle.org/
+    about: Problems that are not caused by this repository go to Moodle's own tracker.
